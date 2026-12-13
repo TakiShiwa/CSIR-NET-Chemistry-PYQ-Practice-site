@@ -1,9 +1,13 @@
-# CSIR PYQ PREP - CSIR-UGC NET Chemical Sciences CBT Simulator
+<div align="center"> # CSIR-UGC NET Chemical Sciences PYQ CBT Simulator
+</div>
 
 A minimalist, client-side Computer-Based Test (CBT) simulator and automated scorer for **CSIR-UGC NET Chemical Sciences (Subject Code 701)**. Built as a self-contained single-file web application (`CSIR PYQ PREP.html`), it parses official NTA/CSIR-HRDG Question Paper PDFs and Final Answer Key PDFs directly in the browser without requiring a backend server.
 
 ---
+## Looks
 
+image.png
+---
 ## Quick Start: Run Locally (Preferred)
 
 1. Download `CSIR PYQ PREP.html` from this repository (click `CSIR PYQ PREP.html` and select **Download raw file**, or download the repository ZIP).
