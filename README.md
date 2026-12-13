@@ -1,18 +1,10 @@
 <h1 align="center"> CSIR-UGC NET Chemical Sciences PYQ CBT Simulator
 </h1>
 
+
 ## Looks
 
-
-[image]("https://github.com/TakiShiwa/CSIR-NET-Chemistry-PYQ-Practice-site/blob/main/image.png")
-
----
-
-## Quick Start: Run Locally (Preferred)
-
-1. Download `CSIR PYQ PREP.html` from this repository (click `CSIR PYQ PREP.html`.
-2. Open `CSIR PYQ PREP.html` directly in a **Chromium-based browser (preferred)** such as Google Chrome, Brave, or Microsoft Edge for best PDF rendering and IndexedDB performance.
-3. No installation, build tools, or local server is required.
+![image](https://github.com/TakiShiwa/CSIR-NET-Chemistry-PYQ-Practice-site/blob/main/image.png)
 
 ---
 
