@@ -1,0 +1,2549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSIR-UGC NET Chemical Sciences (701) — Official NTA PDF CBT Simulator &amp; Scorer</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- PDF.js Library for 100% Client-Side PDF Parsing & Canvas Rendering -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #fafafa;
+      color: #18181b;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Minimalist Monochrome NTA CBT Question Palette Status Shapes */
+    .nta-chip {
+      transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+      user-select: none;
+    }
+    .nta-chip:hover {
+      transform: translateY(-1px);
+    }
+    /* Not Visited: Clean Subtle Neutral Square */
+    .status-not-visited {
+      background: #fafafa;
+      color: #71717a;
+      border: 1px solid #e4e4e7;
+      border-radius: 6px;
+    }
+    /* Not Answered: High-Contrast Outline Tapered Bottom */
+    .status-not-answered {
+      background: #ffffff;
+      color: #18181b;
+      border: 1.5px solid #18181b;
+      border-radius: 6px 6px 14px 14px;
+    }
+    /* Answered: Solid Obsidian Tapered Top */
+    .status-answered {
+      background: #18181b;
+      color: #ffffff;
+      border: 1px solid #18181b;
+      border-radius: 14px 14px 6px 6px;
+    }
+    /* Marked for Review: Soft Zinc Circle */
+    .status-marked {
+      background: #f4f4f5;
+      color: #18181b;
+      border: 1.5px dashed #52525b;
+      border-radius: 9999px;
+    }
+    /* Answered & Marked for Review: Solid Obsidian Circle with Ringed Indicator */
+    .status-answered-marked {
+      background: #18181b;
+      color: #ffffff;
+      border: 1px solid #18181b;
+      border-radius: 9999px;
+      position: relative;
+    }
+    .status-answered-marked::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 9px;
+      height: 9px;
+      background: #ffffff;
+      border: 2px solid #18181b;
+      border-radius: 9999px;
+    }
+
+    /* Active Question Ring */
+    .nta-chip-active {
+      outline: 2px solid #18181b;
+      outline-offset: 2px;
+      font-weight: 700;
+    }
+
+    /* Draggable Split Pane Handle */
+    .resizer-handle {
+      width: 7px;
+      cursor: col-resize;
+      background: #f4f4f5;
+      border-left: 1px solid #e4e4e7;
+      border-right: 1px solid #e4e4e7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease;
+      touch-action: none;
+    }
+    .resizer-handle:hover,
+    .resizer-handle.dragging {
+      background: #18181b;
+      border-color: #18181b;
+    }
+    .resizer-handle::after {
+      content: '';
+      width: 2px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #a1a1aa;
+    }
+    .resizer-handle:hover::after,
+    .resizer-handle.dragging::after {
+      background: #ffffff;
+    }
+
+    /* Custom Scrollbars */
+    .thin-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #d4d4d8;
+      border-radius: 9999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb:hover {
+      background: #a1a1aa;
+    }
+
+    @keyframes pulseFast {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .timer-critical {
+      animation: pulseFast 1s infinite;
+    }
+  </style>
+</head>
+<body class="bg-neutral-50 text-neutral-900 min-h-screen flex flex-col selection:bg-neutral-900 selection:text-white">
+
+  <!-- GLOBAL TOAST MESSAGE BANNER (Replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- CUSTOM CONFIRMATION MODAL (Replaces confirm()) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-neutral-950/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-neutral-200 max-w-md w-full p-6 space-y-4">
+      <div class="space-y-1.5">
+        <h3 id="confirm-modal-title" class="text-base font-semibold tracking-tight text-neutral-900">Confirm Action</h3>
+        <p id="confirm-modal-body" class="text-xs sm:text-sm text-neutral-600 leading-relaxed">Are you sure?</p>
+      </div>
+      <div id="confirm-modal-extra" class="hidden bg-neutral-50 border border-neutral-200 rounded-xl p-3 text-xs text-neutral-700"></div>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button id="confirm-modal-cancel" type="button" class="px-4 py-2 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-50 text-neutral-700 font-medium text-xs sm:text-sm transition">
+          Cancel
+        </button>
+        <button id="confirm-modal-ok" type="button" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-medium text-xs sm:text-sm transition">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INLINE ANSWER KEY MODAL (Can be opened anytime during exam or results) -->
+  <div id="key-editor-modal" class="hidden fixed inset-0 z-50 bg-neutral-950/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-neutral-200 max-w-2xl w-full p-6 flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between pb-3 border-b border-neutral-200">
+        <div>
+          <h3 class="text-base font-semibold tracking-tight text-neutral-900">Official NTA Final Answer Key</h3>
+          <p class="text-xs text-neutral-500">Upload the official Answer Key PDF or paste text extracted from the CSIR-HRDG document</p>
+        </div>
+        <button type="button" onclick="closeKeyModal()" aria-label="Close modal" class="p-2 rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="py-4 space-y-3 overflow-y-auto thin-scroll flex-1">
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-300 text-xs font-medium cursor-pointer transition">
+            <span>Upload Official Answer Key PDF</span>
+            <input id="modal-key-pdf-input" type="file" accept="application/pdf" class="hidden" onchange="handleModalKeyPdfUpload(event)" />
+          </label>
+          <span id="modal-key-status" class="text-xs font-medium text-neutral-600"></span>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-neutral-700 mb-1.5">Raw Answer Key Lines (Question ID to Option ID/DROP or Q.No to 1-4/A-D/DROP)</label>
+          <textarea id="modal-key-textarea" rows="10" class="w-full rounded-xl border border-neutral-300 p-3 font-mono-code text-xs text-neutral-900 focus:ring-1 focus:ring-neutral-900 focus:border-neutral-900 outline-none" placeholder="Example NTA Question ID format:&#10;704019101 704019403&#10;704019102 DROP&#10;&#10;Or sequential format:&#10;1 3&#10;2 1&#10;3 DROP"></textarea>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-neutral-200 flex items-center justify-end gap-2.5">
+        <button type="button" onclick="closeKeyModal()" class="px-4 py-2 rounded-xl border border-neutral-300 text-neutral-700 text-xs font-medium hover:bg-neutral-50 transition">Cancel</button>
+        <button type="button" onclick="applyModalKeyChanges()" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-medium transition">Save Answer Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       VIEW 1: OFFICIAL NTA PDF EXAM BUILDER & INDEXEDDB VAULT
+  ====================================================================== -->
+  <div id="view-builder" class="flex-1 flex flex-col">
+    <!-- Top Institutional Bar -->
+    <header class="bg-white border-b border-neutral-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-neutral-900 text-white flex items-center justify-center font-mono-code font-semibold text-sm tracking-tight shrink-0">
+            701
+          </div>
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h1 class="text-base sm:text-lg font-semibold tracking-tight text-neutral-900">CSIR-UGC NET Chemical Sciences</h1>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200">Official PDF Simulator</span>
+            </div>
+            <p class="text-xs text-neutral-500">Subject Code 701 · Official Question Paper &amp; Answer Key CBT Engine</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-neutral-600">
+          <span class="px-3 py-1.5 rounded-xl bg-neutral-50 border border-neutral-200">
+            120 Questions · Attempt Cap <strong class="font-semibold text-neutral-900">15 / 35 / 25</strong> · <strong class="font-semibold text-neutral-900">200 Marks</strong>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6 flex-1">
+
+      <!-- COLLAPSIBLE OFFICIAL CSIR-HRDG INSTRUCTION BOX (Distinct Separate Color Surface) -->
+      <section class="bg-slate-100/90 rounded-2xl border border-slate-300 overflow-hidden">
+        <button type="button" onclick="toggleDownloadGuide()" class="w-full px-5 py-4 bg-slate-200/55 hover:bg-slate-200/80 flex items-center justify-between gap-3 text-left transition">
+          <div class="flex items-start sm:items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-mono-code text-[10px] font-semibold uppercase tracking-wider shrink-0 mt-0.5 sm:mt-0">
+              Instructions
+            </span>
+            <div class="space-y-0.5">
+              <h2 class="text-sm font-semibold text-slate-900">Before You Begin: Obtain Official CSIR-UGC NET Documents</h2>
+              <p class="text-xs text-slate-600">Download the official Question Paper PDF and Answer Key PDF, then follow Steps 1 to 4 below</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="guide-toggle-label" class="text-xs font-medium text-slate-700">Hide</span>
+            <svg id="guide-chevron" class="w-4 h-4 text-slate-600 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </button>
+
+        <div id="download-guide-content" class="px-5 pb-5 pt-4 border-t border-slate-300/70 text-xs text-slate-700 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-white/80 border border-slate-300/80">
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Source authentic session papers and official keys directly from the
+              <a href="https://csirhrdg.res.in/Home/Index/1/Default/3545/81" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-900 underline underline-offset-2 hover:text-slate-600">CSIR-HRDG Question Papers &amp; Answer Keys Archive</a>.
+            </p>
+            <a href="https://csirhrdg.res.in/Home/Index/1/Default/3545/81" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs shrink-0 transition">
+              <span>Visit CSIR-HRDG Archive</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7 17L17 7M7 7h10v10" />
+              </svg>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div class="p-4 rounded-xl bg-white/75 border border-slate-300/70 space-y-1.5">
+              <div class="text-xs font-semibold text-slate-900">A. Download Question Paper PDF</div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Open the <a href="https://csirhrdg.res.in/Home/Index/1/Default/3545/81" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-600">CSIR-HRDG Archive</a> and save the official Chemical Sciences Question Paper PDF for your chosen cycle.
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-white/75 border border-slate-300/70 space-y-1.5">
+              <div class="text-xs font-semibold text-slate-900">B. Download Answer Key PDF</div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                From the same <a href="https://csirhrdg.res.in/Home/Index/1/Default/3545/81" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-600">Official Portal</a>, save the matching Final Answer Key PDF containing Question IDs and DROP entries.
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-white/75 border border-slate-300/70 space-y-1.5">
+              <div class="text-xs font-semibold text-slate-900">C. Follow Steps 1 to 4 Below</div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Load both files in sequence below. Everything is parsed locally via PDF.js and saved in your browser for offline retakes.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MAIN 2-COLUMN GRID: SEQUENTIAL 1-2-3-4 BUILDER + SAVED VAULT -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT 7 COLS: SEQUENTIAL STEP-BY-STEP EXAM BUILDER -->
+        <section class="lg:col-span-7 bg-white rounded-2xl border border-neutral-200 p-5 sm:p-6 space-y-6">
+          <div class="flex items-center justify-between border-b border-neutral-100 pb-4">
+            <div>
+              <h2 class="text-base font-semibold tracking-tight text-neutral-900">Setup New Exam Session</h2>
+              <p class="text-xs text-neutral-500">Complete Steps 1 through 4 in order to start your CBT session</p>
+            </div>
+            <button type="button" onclick="resetBuilderForm()" class="text-xs font-medium text-neutral-500 hover:text-neutral-900 px-2.5 py-1.5 rounded-lg hover:bg-neutral-100 transition">
+              Reset All
+            </button>
+          </div>
+
+          <!-- STEP 1: NAME SESSION & UPLOAD QUESTION PAPER PDF -->
+          <div class="relative pl-9 space-y-3">
+            <div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-neutral-900 text-white font-mono-code text-xs font-semibold flex items-center justify-center">
+              1
+            </div>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <h3 class="text-sm font-semibold text-neutral-900">Step 1: Name Session &amp; Upload Question Paper PDF</h3>
+                <p class="text-xs text-neutral-500">Required first — maps Question IDs, Option 1-4 IDs, and PDF page numbers</p>
+              </div>
+              <span id="qp-page-badge" class="hidden px-2 py-0.5 rounded-md bg-neutral-100 border border-neutral-200 text-[11px] font-mono-code font-medium text-neutral-700"></span>
+            </div>
+
+            <div class="p-4 rounded-xl border border-neutral-200 bg-neutral-50/50 space-y-3">
+              <div>
+                <label for="paper-title-input" class="block text-xs font-medium text-neutral-700 mb-1.5">
+                  Session Title
+                </label>
+                <input id="paper-title-input" type="text" placeholder="e.g., CSIR-UGC NET Chemical Sciences — Official Session"
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-white text-sm text-neutral-900 placeholder:text-neutral-400 focus:ring-1 focus:ring-neutral-900 focus:border-neutral-900 outline-none transition" />
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                <div id="qp-upload-status" class="text-xs text-neutral-500 truncate">No Question Paper PDF selected yet</div>
+                <label class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-medium cursor-pointer shrink-0 transition">
+                  <span>Upload Question Paper PDF</span>
+                  <input id="qp-pdf-input" type="file" accept="application/pdf" class="hidden" onchange="handleQuestionPdfUpload(event)" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t border-neutral-100"></div>
+
+          <!-- STEP 2: ATTACH OFFICIAL FINAL ANSWER KEY -->
+          <div class="relative pl-9 space-y-3">
+            <div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-neutral-900 text-white font-mono-code text-xs font-semibold flex items-center justify-center">
+              2
+            </div>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <h3 class="text-sm font-semibold text-neutral-900">Step 2: Attach Official Final Answer Key</h3>
+                <p class="text-xs text-neutral-500">Next — extracts official options and DROP entries for automatic scoring</p>
+              </div>
+              <span id="ak-match-badge" class="hidden px-2 py-0.5 rounded-md bg-neutral-100 border border-neutral-200 text-[11px] font-mono-code font-medium text-neutral-900"></span>
+            </div>
+
+            <div class="p-4 rounded-xl border border-neutral-200 bg-neutral-50/50 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div id="ak-upload-status" class="text-xs text-neutral-500 truncate">Optional before exam (can also be added before scoring)</div>
+                <label class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-white hover:bg-neutral-100 text-neutral-900 border border-neutral-300 text-xs font-medium cursor-pointer shrink-0 transition">
+                  <span>Upload Answer Key PDF</span>
+                  <input id="ak-pdf-input" type="file" accept="application/pdf" class="hidden" onchange="handleAnswerKeyPdfUpload(event)" />
+                </label>
+              </div>
+
+              <!-- Expandable Raw Answer Key Paste / Inspect Box -->
+              <div class="rounded-xl border border-neutral-200 bg-white overflow-hidden">
+                <button type="button" onclick="toggleBuilderRawKey()" class="w-full px-3.5 py-2 flex items-center justify-between text-xs font-medium text-neutral-700 hover:bg-neutral-50 transition">
+                  <span>Inspect or Paste Raw Answer Key Text (Alternative)</span>
+                  <span id="raw-key-toggle-text" class="text-neutral-500">Show</span>
+                </button>
+                <div id="builder-raw-key-box" class="hidden px-3.5 pb-3.5 pt-2 border-t border-neutral-200 space-y-2">
+                  <textarea id="builder-raw-key-textarea" rows="5" oninput="handleBuilderRawKeyInput()"
+                            placeholder="Paste lines copied from the official Answer Key PDF (e.g., '704019101 704019403' or '1 3' or '14 DROP')..."
+                            class="w-full rounded-xl border border-neutral-300 bg-white p-2.5 font-mono-code text-xs text-neutral-900 focus:ring-1 focus:ring-neutral-900 outline-none"></textarea>
+                  <div class="flex items-center justify-between text-[11px] text-neutral-500">
+                    <span>Supports Question ID mapping and Q.1-Q.120 sequential keys.</span>
+                    <span id="builder-raw-key-count" class="font-medium text-neutral-900">0 keys parsed</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t border-neutral-100"></div>
+
+          <!-- STEP 3: CHOOSE SIMULATION MODE -->
+          <div class="relative pl-9 space-y-3">
+            <div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-neutral-900 text-white font-mono-code text-xs font-semibold flex items-center justify-center">
+              3
+            </div>
+            <div>
+              <h3 class="text-sm font-semibold text-neutral-900">Step 3: Choose Simulation Mode &amp; Timing</h3>
+              <p class="text-xs text-neutral-500">Then — pick standard 3-hour exam conditions or a timed Speedrun sprint</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Full Exam Mode -->
+              <button type="button" id="mode-btn-full" onclick="selectExamMode('full')"
+                      class="p-4 rounded-xl border-2 border-neutral-900 bg-neutral-50 text-left transition flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-sm font-semibold text-neutral-900">Full Official Exam</span>
+                  <span class="px-2 py-0.5 rounded-full bg-neutral-900 text-white text-[10px] font-mono-code font-medium">180 MIN</span>
+                </div>
+                <p class="text-xs text-neutral-600">Complete 3-hour CBT simulation across Parts A, B &amp; C with official 15 / 35 / 25 caps.</p>
+              </button>
+
+              <!-- Speedrun Mode -->
+              <button type="button" id="mode-btn-speedrun" onclick="selectExamMode('speedrun')"
+                      class="p-4 rounded-xl border border-neutral-200 hover:border-neutral-400 bg-white text-left transition flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-sm font-semibold text-neutral-900">Speedrun Sprint</span>
+                  <span class="px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-700 border border-neutral-200 text-[10px] font-mono-code font-medium">TIMED PACE</span>
+                </div>
+                <p class="text-xs text-neutral-600">Timed full paper or single-section sprint (Part A, B, or C) with live pace tracking.</p>
+              </button>
+            </div>
+
+            <!-- Speedrun Customizer Drawer -->
+            <div id="speedrun-config-panel" class="hidden p-4 rounded-xl bg-neutral-50 border border-neutral-200 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-medium text-neutral-600 mb-1">Sprint Scope</label>
+                  <select id="speedrun-scope-select" onchange="updateSpeedrunTargetHint()" class="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-white text-xs font-medium text-neutral-900 outline-none">
+                    <option value="ALL">Full Paper Sprint (Q1-Q120 · Max 75 Qs)</option>
+                    <option value="A">Part A Sprint Only (Q1-Q20 · Max 15 Qs)</option>
+                    <option value="B">Part B Sprint Only (Q21-Q60 · Max 35 Qs)</option>
+                    <option value="C">Part C Sprint Only (Q61-Q120 · Max 25 Qs)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-neutral-600 mb-1">Target Duration (Minutes)</label>
+                  <div class="flex items-center gap-2">
+                    <select id="speedrun-duration-preset" onchange="syncSpeedrunDurationPreset()" class="flex-1 px-3 py-2 rounded-xl border border-neutral-300 bg-white text-xs font-medium text-neutral-900 outline-none">
+                      <option value="90">90 Mins (Half-Time Full)</option>
+                      <option value="60">60 Mins (1-Hour Blitz)</option>
+                      <option value="45">45 Mins (Section Sprint)</option>
+                      <option value="20">20 Mins (Part A Dash)</option>
+                      <option value="custom">Custom Mins...</option>
+                    </select>
+                    <input id="speedrun-custom-mins" type="number" min="5" max="240" value="90" oninput="updateSpeedrunTargetHint()"
+                           class="w-20 px-2.5 py-2 rounded-xl border border-neutral-300 bg-white text-xs font-mono-code font-medium text-center text-neutral-900 outline-none" />
+                  </div>
+                </div>
+              </div>
+              <div id="speedrun-target-hint" class="text-xs text-neutral-600 flex items-center justify-between pt-2 border-t border-neutral-200">
+                <span>Target Pace: 72.0 sec / question (for 75 max attempts)</span>
+                <span class="font-mono-code text-[10px] text-neutral-500 uppercase">Pace HUD Active</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t border-neutral-100"></div>
+
+          <!-- STEP 4: SAVE & LAUNCH -->
+          <div class="relative pl-9 space-y-3">
+            <div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-neutral-900 text-white font-mono-code text-xs font-semibold flex items-center justify-center">
+              4
+            </div>
+            <div>
+              <h3 class="text-sm font-semibold text-neutral-900">Step 4: Save &amp; Launch CBT Exam</h3>
+              <p class="text-xs text-neutral-500">Finally — caches this paper locally and opens the side-by-side PDF &amp; OMR exam screen</p>
+            </div>
+            <button type="button" onclick="launchFromBuilder()"
+                    class="w-full py-3.5 px-6 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-medium text-sm transition flex items-center justify-center">
+              <span>Save &amp; Launch Official CBT Exam</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- RIGHT 5 COLS: INDEXEDDB SAVED OFFICIAL PAPERS VAULT -->
+        <section class="lg:col-span-5 bg-white rounded-2xl border border-neutral-200 p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-neutral-100 pb-3">
+            <div>
+              <h2 class="text-base font-semibold tracking-tight text-neutral-900">Saved Papers Vault</h2>
+              <p class="text-xs text-neutral-500">Or launch a previously saved paper directly</p>
+            </div>
+            <span id="vault-count-badge" class="px-2.5 py-1 rounded-full bg-neutral-100 text-neutral-700 text-xs font-medium">0 Saved</span>
+          </div>
+
+          <div id="vault-list-container" class="space-y-3 max-h-[520px] overflow-y-auto thin-scroll pr-1">
+            <!-- Populated dynamically from IndexedDB -->
+            <div class="p-6 rounded-xl bg-neutral-50 border border-dashed border-neutral-200 text-center space-y-1">
+              <p class="text-xs font-medium text-neutral-700">No saved papers yet</p>
+              <p class="text-[11px] text-neutral-400">Upload an official Question Paper PDF to store it locally.</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+
+  <!-- =====================================================================
+       VIEW 2: ACTIVE CBT EXAM SIMULATOR (TOP STRIP + STRICT SIDE-BY-SIDE)
+  ====================================================================== -->
+  <div id="view-exam" class="hidden h-screen flex flex-col overflow-hidden bg-neutral-50">
+
+    <!-- 1. TOP EXAM CONTROL HEADER -->
+    <header class="bg-white text-neutral-900 px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" onclick="confirmExitExam()" title="Exit to Builder"
+                class="px-2.5 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 hover:text-neutral-900 text-xs font-medium transition shrink-0">
+          Exit
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 id="exam-header-title" class="text-xs sm:text-sm font-semibold truncate max-w-[200px] sm:max-w-xs md:max-w-md text-neutral-900">
+              CSIR-UGC NET Chemical Sciences
+            </h1>
+            <span id="exam-mode-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono-code font-medium bg-neutral-900 text-white shrink-0">
+              FULL EXAM
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Speedrun Pace HUD (Visible in Speedrun Mode) -->
+      <div id="speedrun-hud" class="hidden items-center gap-3 px-3 py-1 rounded-xl bg-neutral-100 border border-neutral-200 text-xs">
+        <div>
+          <span class="text-neutral-500 text-[10px] uppercase font-medium block leading-none">Avg Pace</span>
+          <span id="hud-avg-pace" class="font-mono-code font-semibold text-neutral-900">-- s/Q</span>
+        </div>
+        <div class="h-5 w-px bg-neutral-300"></div>
+        <div>
+          <span class="text-neutral-500 text-[10px] uppercase font-medium block leading-none">Target</span>
+          <span id="hud-target-pace" class="font-mono-code font-medium text-neutral-700">-- s/Q</span>
+        </div>
+        <div class="h-5 w-px bg-neutral-300"></div>
+        <div>
+          <span class="text-neutral-500 text-[10px] uppercase font-medium block leading-none">Answered</span>
+          <span id="hud-answered-count" class="font-mono-code font-semibold text-neutral-900">0</span>
+        </div>
+      </div>
+
+      <!-- Right Controls: Split Presets, Timer, Answer Key, Submit -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Split Ratio Quick Buttons -->
+        <div class="hidden md:flex items-center bg-neutral-100 rounded-lg p-0.5 border border-neutral-200 text-[11px] font-mono-code">
+          <button type="button" onclick="setSplitRatio(60)" class="px-2 py-1 rounded-md hover:bg-white text-neutral-600 hover:text-neutral-900 transition" title="60% PDF / 40% Options">60/40</button>
+          <button type="button" onclick="setSplitRatio(50)" class="px-2 py-1 rounded-md hover:bg-white text-neutral-600 hover:text-neutral-900 transition" title="50% PDF / 50% Options">50/50</button>
+          <button type="button" onclick="setSplitRatio(40)" class="px-2 py-1 rounded-md hover:bg-white text-neutral-600 hover:text-neutral-900 transition" title="40% PDF / 60% Options">40/60</button>
+        </div>
+
+        <!-- Countdown Timer -->
+        <div id="exam-timer-box" class="px-3 py-1 rounded-xl bg-neutral-100 border border-neutral-200 flex items-center gap-1.5">
+          <span class="text-[10px] uppercase font-medium text-neutral-500 hidden sm:inline">Remaining</span>
+          <span id="exam-timer-display" class="font-mono-code text-sm sm:text-base font-semibold text-neutral-900">03:00:00</span>
+        </div>
+
+        <button type="button" onclick="openKeyModal()" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-neutral-100 border border-neutral-300 text-xs font-medium text-neutral-800 transition" title="Manage Official Answer Key">
+          Answer Key
+        </button>
+
+        <button type="button" onclick="confirmSubmitExam()" class="px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs sm:text-sm font-medium transition">
+          Submit
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. TOP FULL-WIDTH QUESTION NUMBER PALETTE STRIP (Zero Overlap Above Both Panes) -->
+    <section id="top-palette-bar" class="bg-white border-b border-neutral-200 shrink-0 z-10">
+      <!-- Top Row: Part Tabs + Status Legend + Expand Toggle -->
+      <div class="px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 bg-neutral-50/70">
+        <!-- Part Filter Tabs -->
+        <div class="flex items-center gap-1 overflow-x-auto thin-scroll">
+          <button type="button" id="part-tab-ALL" onclick="setPalettePartFilter('ALL')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-neutral-900 text-white transition shrink-0">
+            All (1-120)
+          </button>
+          <button type="button" id="part-tab-A" onclick="setPalettePartFilter('A')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white hover:bg-neutral-100 text-neutral-700 border border-neutral-200 transition shrink-0">
+            Part A <span id="tab-badge-A" class="font-mono-code text-[11px] text-neutral-500 ml-0.5">(0/15)</span>
+          </button>
+          <button type="button" id="part-tab-B" onclick="setPalettePartFilter('B')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white hover:bg-neutral-100 text-neutral-700 border border-neutral-200 transition shrink-0">
+            Part B <span id="tab-badge-B" class="font-mono-code text-[11px] text-neutral-500 ml-0.5">(0/35)</span>
+          </button>
+          <button type="button" id="part-tab-C" onclick="setPalettePartFilter('C')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white hover:bg-neutral-100 text-neutral-700 border border-neutral-200 transition shrink-0">
+            Part C <span id="tab-badge-C" class="font-mono-code text-[11px] text-neutral-500 ml-0.5">(0/25)</span>
+          </button>
+        </div>
+
+        <!-- Compact Legend & Expand Toggle -->
+        <div class="flex items-center gap-3 text-[11px] text-neutral-600">
+          <div class="hidden xl:flex items-center gap-3">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 inline-block status-answered"></span> Answered (<strong id="leg-ans" class="text-neutral-900">0</strong>)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 inline-block status-not-answered"></span> Visited (<strong id="leg-not-ans" class="text-neutral-900">0</strong>)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 inline-block status-marked"></span> Marked (<strong id="leg-marked" class="text-neutral-900">0</strong>)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 inline-block status-answered-marked"></span> Ans + Mark (<strong id="leg-ans-marked" class="text-neutral-900">0</strong>)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 inline-block status-not-visited"></span> Unvisited (<strong id="leg-unvisited" class="text-neutral-900">120</strong>)</span>
+          </div>
+          <button type="button" id="palette-expand-btn" onclick="togglePaletteExpand()"
+                  class="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 font-medium text-[11px] transition shrink-0">
+            Expand Grid
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Horizontal Strip (or Expanded Multi-Row Grid) of Question Numbers -->
+      <div class="relative flex items-center bg-white">
+        <button type="button" id="strip-scroll-left" onclick="scrollQuestionStrip(-260)" aria-label="Scroll left"
+                class="px-2.5 py-2.5 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-50 border-r border-neutral-100 font-medium text-xs shrink-0">
+          &lsaquo;
+        </button>
+        <div id="question-palette-strip" class="flex-1 flex items-center gap-1.5 px-3 py-2 overflow-x-auto thin-scroll">
+          <!-- Question chips injected dynamically -->
+        </div>
+        <button type="button" id="strip-scroll-right" onclick="scrollQuestionStrip(260)" aria-label="Scroll right"
+                class="px-2.5 py-2.5 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-50 border-l border-neutral-100 font-medium text-xs shrink-0">
+          &rsaquo;
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. STRICT SIDE-BY-SIDE 2-PANE SPLIT WORKSPACE DIRECTLY BELOW TOP QUESTION STRIP -->
+    <div id="exam-workspace" class="flex-1 flex flex-row flex-nowrap items-stretch overflow-hidden relative min-h-0 w-full">
+
+      <!-- LEFT PANE: OFFICIAL QUESTION PAPER PDF VIEWER -->
+      <div id="pdf-split-pane" class="flex flex-col bg-neutral-200/70 border-r border-neutral-200 shrink-0 h-full min-h-0 min-w-[200px] overflow-hidden" style="width: 50%;">
+        <!-- PDF Viewer Toolbar -->
+        <div class="bg-neutral-50 text-neutral-700 px-2.5 py-1.5 text-xs flex flex-wrap items-center justify-between gap-1.5 border-b border-neutral-200 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <!-- Engine Switcher -->
+            <div class="flex items-center bg-neutral-200/70 rounded-lg p-0.5 text-[11px]">
+              <button type="button" id="pdf-engine-canvas-btn" onclick="switchPdfEngine('canvas')" class="px-2 py-0.5 rounded-md bg-neutral-900 text-white font-medium">PDF.js</button>
+              <button type="button" id="pdf-engine-native-btn" onclick="switchPdfEngine('native')" class="px-2 py-0.5 rounded-md text-neutral-600 hover:text-neutral-900 font-medium">Native</button>
+            </div>
+
+            <!-- Page Navigation (Canvas Mode) -->
+            <div id="canvas-page-controls" class="flex items-center gap-1">
+              <button type="button" onclick="changePdfPage(-1)" class="px-2 py-1 rounded-md bg-white border border-neutral-200 hover:bg-neutral-100 font-medium" title="Previous Page">&lsaquo;</button>
+              <div class="flex items-center gap-1 bg-white px-2 py-0.5 rounded-md border border-neutral-200">
+                <input id="pdf-page-input" type="number" min="1" value="1" onchange="jumpToPdfPageInput()"
+                       class="w-10 bg-transparent text-center font-mono-code font-medium text-neutral-900 outline-none text-xs" />
+                <span class="text-neutral-400 text-[11px]">/ <span id="pdf-total-pages">1</span></span>
+              </div>
+              <button type="button" onclick="changePdfPage(1)" class="px-2 py-1 rounded-md bg-white border border-neutral-200 hover:bg-neutral-100 font-medium" title="Next Page">&rsaquo;</button>
+            </div>
+          </div>
+
+          <!-- Zoom & Jump-to-Question Controls -->
+          <div id="canvas-zoom-controls" class="flex items-center gap-1">
+            <button type="button" id="jump-to-q-page-btn" onclick="jumpToCurrentQuestionPage()"
+                    class="hidden px-2 py-1 rounded-md bg-neutral-900 hover:bg-neutral-800 text-white font-medium text-[11px]" title="Jump to detected PDF page for current question">
+              Locate Q
+            </button>
+            <button type="button" onclick="adjustPdfZoom(-0.15)" class="px-2 py-1 rounded-md bg-white border border-neutral-200 hover:bg-neutral-100 font-medium" title="Zoom Out">&minus;</button>
+            <span id="pdf-zoom-label" class="font-mono-code text-[11px] px-1 text-neutral-600">100%</span>
+            <button type="button" onclick="adjustPdfZoom(0.15)" class="px-2 py-1 rounded-md bg-white border border-neutral-200 hover:bg-neutral-100 font-medium" title="Zoom In">+</button>
+            <button type="button" onclick="fitPdfWidth()" class="px-2 py-1 rounded-md bg-white border border-neutral-200 hover:bg-neutral-100 text-[11px] font-medium" title="Fit PDF Width">Fit</button>
+          </div>
+        </div>
+
+        <!-- PDF.js Canvas Container -->
+        <div id="pdf-canvas-wrapper" class="flex-1 overflow-auto bg-neutral-200/60 p-3 flex justify-center items-start thin-scroll">
+          <canvas id="pdf-render-canvas" class="shadow-md bg-white rounded-xs max-w-none"></canvas>
+        </div>
+
+        <!-- Native Browser PDF Iframe Fallback -->
+        <iframe id="pdf-native-iframe" class="hidden flex-1 w-full h-full bg-white border-0" title="Official Question Paper PDF"></iframe>
+      </div>
+
+      <!-- DRAGGABLE SPLIT RESIZER -->
+      <div id="split-resizer" class="resizer-handle shrink-0 h-full" title="Drag to resize PDF and Choice Selection panes"></div>
+
+      <!-- RIGHT PANE: SIDE-BY-SIDE CHOICE SELECTION & RESPONSE PANEL -->
+      <div id="choice-split-pane" class="flex-1 h-full min-h-0 flex flex-col bg-white min-w-[220px] overflow-hidden">
+
+        <!-- Question Metadata Header -->
+        <div class="px-3 sm:px-5 py-2.5 bg-neutral-50/80 border-b border-neutral-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="current-q-number-badge" class="px-3 py-1 rounded-xl bg-neutral-900 text-white font-semibold text-xs sm:text-sm">
+              Question 1
+            </span>
+            <span id="current-q-part-badge" class="px-2.5 py-1 rounded-lg bg-neutral-100 border border-neutral-200 text-neutral-700 font-medium text-xs">
+              Part A · General Aptitude
+            </span>
+            <span id="current-q-id-badge" class="hidden px-2 py-1 rounded-lg bg-neutral-100 text-neutral-600 font-mono-code text-[11px]">
+              ID: --
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2 text-xs">
+            <span id="current-q-marks-badge" class="font-mono-code font-medium text-neutral-700 bg-white border border-neutral-200 px-2.5 py-1 rounded-lg">
+              +2.0 / -0.5
+            </span>
+            <span class="font-mono-code text-neutral-500 bg-white border border-neutral-200 px-2.5 py-1 rounded-lg">
+              Time <span id="current-q-time-display" class="text-neutral-900 font-medium">00:00</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Part Attempt Limit Status Strip -->
+        <div id="part-cap-banner" class="px-4 py-2 bg-neutral-50 border-b border-neutral-100 flex items-center justify-between text-xs shrink-0">
+          <span id="part-cap-text" class="text-neutral-600">
+            Part A Attempt Limit: <strong class="font-semibold text-neutral-900">0 / 15</strong> questions counted (First 15 attempted are evaluated)
+          </span>
+          <span id="part-cap-warning" class="hidden px-2 py-0.5 rounded-full bg-neutral-900 text-white font-mono-code font-medium text-[10px]">
+            CAP REACHED
+          </span>
+        </div>
+
+        <!-- Scrollable Choice Selection Area -->
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 thin-scroll">
+          <div class="space-y-1">
+            <p class="text-xs font-semibold text-neutral-900">Select Official Option</p>
+            <p class="text-xs text-neutral-500">Verify the Question Number or Question ID in the PDF on the left and choose an option below.</p>
+          </div>
+
+          <!-- 4 Tactile Option Cards -->
+          <div id="options-container" class="space-y-2.5 max-w-xl">
+            <button type="button" data-opt="1" onclick="selectOption(1)"
+                    class="option-card w-full p-4 rounded-2xl border border-neutral-200 hover:border-neutral-900 bg-white text-left transition flex items-center justify-between gap-3 group">
+              <div class="flex items-center gap-3.5">
+                <span class="opt-radio w-8 h-8 rounded-xl border border-neutral-300 group-hover:border-neutral-900 flex items-center justify-center font-mono-code font-semibold text-xs text-neutral-700 transition">
+                  1
+                </span>
+                <div>
+                  <div class="text-sm font-medium text-neutral-900">Option 1 <span class="text-xs text-neutral-400 ml-1">(Choice A)</span></div>
+                  <div id="opt-id-label-1" class="hidden font-mono-code text-[11px] text-neutral-500 mt-0.5">Option ID: --</div>
+                </div>
+              </div>
+              <span class="opt-check hidden text-neutral-900 font-semibold text-xs">Selected</span>
+            </button>
+
+            <button type="button" data-opt="2" onclick="selectOption(2)"
+                    class="option-card w-full p-4 rounded-2xl border border-neutral-200 hover:border-neutral-900 bg-white text-left transition flex items-center justify-between gap-3 group">
+              <div class="flex items-center gap-3.5">
+                <span class="opt-radio w-8 h-8 rounded-xl border border-neutral-300 group-hover:border-neutral-900 flex items-center justify-center font-mono-code font-semibold text-xs text-neutral-700 transition">
+                  2
+                </span>
+                <div>
+                  <div class="text-sm font-medium text-neutral-900">Option 2 <span class="text-xs text-neutral-400 ml-1">(Choice B)</span></div>
+                  <div id="opt-id-label-2" class="hidden font-mono-code text-[11px] text-neutral-500 mt-0.5">Option ID: --</div>
+                </div>
+              </div>
+              <span class="opt-check hidden text-neutral-900 font-semibold text-xs">Selected</span>
+            </button>
+
+            <button type="button" data-opt="3" onclick="selectOption(3)"
+                    class="option-card w-full p-4 rounded-2xl border border-neutral-200 hover:border-neutral-900 bg-white text-left transition flex items-center justify-between gap-3 group">
+              <div class="flex items-center gap-3.5">
+                <span class="opt-radio w-8 h-8 rounded-xl border border-neutral-300 group-hover:border-neutral-900 flex items-center justify-center font-mono-code font-semibold text-xs text-neutral-700 transition">
+                  3
+                </span>
+                <div>
+                  <div class="text-sm font-medium text-neutral-900">Option 3 <span class="text-xs text-neutral-400 ml-1">(Choice C)</span></div>
+                  <div id="opt-id-label-3" class="hidden font-mono-code text-[11px] text-neutral-500 mt-0.5">Option ID: --</div>
+                </div>
+              </div>
+              <span class="opt-check hidden text-neutral-900 font-semibold text-xs">Selected</span>
+            </button>
+
+            <button type="button" data-opt="4" onclick="selectOption(4)"
+                    class="option-card w-full p-4 rounded-2xl border border-neutral-200 hover:border-neutral-900 bg-white text-left transition flex items-center justify-between gap-3 group">
+              <div class="flex items-center gap-3.5">
+                <span class="opt-radio w-8 h-8 rounded-xl border border-neutral-300 group-hover:border-neutral-900 flex items-center justify-center font-mono-code font-semibold text-xs text-neutral-700 transition">
+                  4
+                </span>
+                <div>
+                  <div class="text-sm font-medium text-neutral-900">Option 4 <span class="text-xs text-neutral-400 ml-1">(Choice D)</span></div>
+                  <div id="opt-id-label-4" class="hidden font-mono-code text-[11px] text-neutral-500 mt-0.5">Option ID: --</div>
+                </div>
+              </div>
+              <span class="opt-check hidden text-neutral-900 font-semibold text-xs">Selected</span>
+            </button>
+          </div>
+
+          <!-- Keyboard Shortcut Hint -->
+          <div class="pt-2 text-[11px] text-neutral-400 flex flex-wrap gap-3">
+            <span><kbd class="px-1.5 py-0.5 bg-neutral-100 border border-neutral-200 rounded-sm text-neutral-600 font-mono-code">1-4</kbd> Select</span>
+            <span><kbd class="px-1.5 py-0.5 bg-neutral-100 border border-neutral-200 rounded-sm text-neutral-600 font-mono-code">Left / Right</kbd> Navigate</span>
+            <span><kbd class="px-1.5 py-0.5 bg-neutral-100 border border-neutral-200 rounded-sm text-neutral-600 font-mono-code">M</kbd> Mark Review</span>
+            <span><kbd class="px-1.5 py-0.5 bg-neutral-100 border border-neutral-200 rounded-sm text-neutral-600 font-mono-code">C</kbd> Clear</span>
+          </div>
+        </div>
+
+        <!-- Bottom NTA CBT Navigation Footer -->
+        <div class="px-3 sm:px-5 py-3 bg-neutral-50 border-t border-neutral-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="navigateQuestion(-1)" class="px-3 py-2 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-100 text-neutral-700 font-medium text-xs transition">
+              Previous
+            </button>
+            <button type="button" onclick="clearCurrentResponse()" class="px-3 py-2 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-100 text-neutral-700 font-medium text-xs transition">
+              Clear Response
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="markForReviewAndNext()" class="px-3.5 py-2 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-100 text-neutral-900 font-medium text-xs transition">
+              Mark for Review &amp; Next
+            </button>
+            <button type="button" onclick="saveAndNext()" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-medium text-xs transition">
+              Save &amp; Next
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================================
+       VIEW 3: OFFICIAL NTA FINAL SCORECARD & QUESTION-BY-QUESTION AUDIT
+  ====================================================================== -->
+  <div id="view-results" class="hidden flex-1 flex flex-col bg-neutral-50">
+    <header class="bg-white border-b border-neutral-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider font-medium text-neutral-500">Official Evaluation Report</span>
+          <h1 id="result-exam-title" class="text-base sm:text-lg font-semibold tracking-tight text-neutral-900">CSIR-UGC NET Chemical Sciences (701)</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openKeyModal()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-100 border border-neutral-300 text-xs font-medium text-neutral-800 transition">
+            Update Answer Key
+          </button>
+          <button type="button" onclick="exportScorecardCsv()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-100 border border-neutral-300 text-xs font-medium text-neutral-800 transition">
+            Export CSV
+          </button>
+          <button type="button" onclick="retakeCurrentExam()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-100 border border-neutral-300 text-xs font-medium text-neutral-800 transition">
+            Retake
+          </button>
+          <button type="button" onclick="returnToBuilder()" class="px-3.5 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-medium transition">
+            Home
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6 flex-1">
+
+      <!-- Missing Key Warning Banner (Shown if user submitted before uploading answer key) -->
+      <div id="missing-key-alert" class="hidden p-4 rounded-2xl bg-white border border-neutral-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm text-neutral-700">
+          <strong class="font-semibold text-neutral-900">Official Answer Key Not Loaded:</strong> Upload the Answer Key PDF or paste the official key lines to compute your score.
+        </div>
+        <button type="button" onclick="openKeyModal()" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-medium shrink-0 transition">
+          Load Answer Key
+        </button>
+      </div>
+
+      <!-- Top Summary KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="col-span-2 lg:col-span-1 bg-neutral-900 text-white rounded-2xl p-5">
+          <span class="text-xs font-medium text-neutral-400">Final NTA Score</span>
+          <div class="mt-1 flex items-baseline gap-1.5">
+            <span id="res-total-score" class="text-3xl sm:text-4xl font-semibold font-mono-code">0.0</span>
+            <span id="res-max-score" class="text-sm font-medium text-neutral-400">/ 200</span>
+          </div>
+          <p id="res-percentage" class="mt-1 text-xs text-neutral-400">0.00% Overall</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-neutral-200 p-4">
+          <span class="text-xs font-medium text-neutral-500">Accuracy Rate</span>
+          <div id="res-accuracy" class="mt-1 text-2xl font-semibold text-neutral-900 font-mono-code">0.0%</div>
+          <p id="res-correct-wrong" class="mt-1 text-xs text-neutral-500">0 Correct · 0 Incorrect</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-neutral-200 p-4">
+          <span class="text-xs font-medium text-neutral-500">Counted Attempts</span>
+          <div id="res-counted-attempts" class="mt-1 text-2xl font-semibold text-neutral-900 font-mono-code">0 / 75</div>
+          <p id="res-ignored-count" class="mt-1 text-xs text-neutral-500">0 Over-Limit Ignored</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-neutral-200 p-4">
+          <span class="text-xs font-medium text-neutral-500">DROP Bonus Awarded</span>
+          <div id="res-drop-bonus" class="mt-1 text-2xl font-semibold text-neutral-900 font-mono-code">+0.0</div>
+          <p id="res-drop-count" class="mt-1 text-xs text-neutral-500">0 Dropped Questions</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-neutral-200 p-4">
+          <span class="text-xs font-medium text-neutral-500">Time &amp; Pace</span>
+          <div id="res-total-time" class="mt-1 text-2xl font-semibold text-neutral-900 font-mono-code">00:00</div>
+          <p id="res-avg-pace" class="mt-1 text-xs text-neutral-500">Avg -- s / Attempt</p>
+        </div>
+      </div>
+
+      <!-- Part-Wise Breakdown Cards (Part A, Part B, Part C) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="res-part-cards">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Detailed Question-by-Question Audit Table -->
+      <section class="bg-white rounded-2xl border border-neutral-200 overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-neutral-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold tracking-tight text-neutral-900">Question-by-Question Official Audit</h2>
+            <p class="text-xs text-neutral-500">Enforces sequential attempt caps: first 15 in Part A, 35 in Part B, and 25 in Part C</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button type="button" onclick="setAuditFilter('ALL')" class="audit-filter-btn px-3 py-1.5 rounded-lg font-medium bg-neutral-900 text-white" data-filter="ALL">All</button>
+            <button type="button" onclick="setAuditFilter('CORRECT')" class="audit-filter-btn px-3 py-1.5 rounded-lg font-medium bg-neutral-100 text-neutral-700 hover:bg-neutral-200" data-filter="CORRECT">Correct</button>
+            <button type="button" onclick="setAuditFilter('INCORRECT')" class="audit-filter-btn px-3 py-1.5 rounded-lg font-medium bg-neutral-100 text-neutral-700 hover:bg-neutral-200" data-filter="INCORRECT">Incorrect</button>
+            <button type="button" onclick="setAuditFilter('IGNORED')" class="audit-filter-btn px-3 py-1.5 rounded-lg font-medium bg-neutral-100 text-neutral-700 hover:bg-neutral-200" data-filter="IGNORED">Ignored</button>
+            <button type="button" onclick="setAuditFilter('DROP')" class="audit-filter-btn px-3 py-1.5 rounded-lg font-medium bg-neutral-100 text-neutral-700 hover:bg-neutral-200" data-filter="DROP">DROP</button>
+            <button type="button" onclick="setAuditFilter('UNATTEMPTED')" class="audit-filter-btn px-3 py-1.5 rounded-lg font-medium bg-neutral-100 text-neutral-700 hover:bg-neutral-200" data-filter="UNATTEMPTED">Unattempted</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto thin-scroll max-h-[540px]">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-neutral-50 text-neutral-500 uppercase font-medium border-b border-neutral-200 sticky top-0 z-10">
+              <tr>
+                <th class="py-3 px-4">Q.No</th>
+                <th class="py-3 px-4">Part</th>
+                <th class="py-3 px-4">Question ID</th>
+                <th class="py-3 px-4">Your Choice</th>
+                <th class="py-3 px-4">Official Key</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4">Marks</th>
+                <th class="py-3 px-4">Time</th>
+              </tr>
+            </thead>
+            <tbody id="audit-table-body" class="divide-y divide-neutral-100">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT (PDF.js Parser, IndexedDB Vault, CBT & Scorer)
+  ====================================================================== -->
+  <script>
+    // Configure PDF.js Worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // -----------------------------------------------------------------------
+    // 1. GLOBAL APPLICATION STATE
+    // -----------------------------------------------------------------------
+    const PART_CONFIG = {
+      A: { name: 'Part A', label: 'General Aptitude', start: 1, end: 20, maxAttempts: 15, pos: 2.0, neg: 0.5 },
+      B: { name: 'Part B', label: 'Chemical Sciences (2M)', start: 21, end: 60, maxAttempts: 35, pos: 2.0, neg: 0.5 },
+      C: { name: 'Part C', label: 'Chemical Sciences (4M)', start: 61, end: 120, maxAttempts: 25, pos: 4.0, neg: 1.0 }
+    };
+
+    const appState = {
+      // Builder draft state
+      builder: {
+        title: '',
+        qpBuffer: null,
+        qpFileName: '',
+        questionMeta: {}, // { [qNo]: { qNo, questionId, optionIds: [id1, id2, id3, id4], pageNum } }
+        totalPages: 0,
+        rawKeyText: '',
+        parsedKeyMap: {}, // { [qNo]: { answer: 1|2|3|4|'DROP', rawKeyId } }
+        mode: 'full', // 'full' | 'speedrun'
+        speedrunScope: 'ALL', // 'ALL' | 'A' | 'B' | 'C'
+        speedrunMinutes: 90
+      },
+      // Active CBT exam state
+      exam: {
+        activePaperId: null,
+        title: '',
+        qpBuffer: null,
+        questionMeta: {},
+        rawKeyText: '',
+        parsedKeyMap: {},
+        mode: 'full',
+        scope: 'ALL',
+        allowedQuestions: [], // array of qNos (1..120 or subset for single-part sprint)
+        currentQ: 1,
+        responses: {}, // { [qNo]: 1|2|3|4|null }
+        marked: {}, // { [qNo]: boolean }
+        visited: {}, // { [qNo]: boolean }
+        timeSpent: {}, // { [qNo]: seconds }
+        durationSec: 180 * 60,
+        remainingSec: 180 * 60,
+        startedAt: null,
+        timerInterval: null,
+        paletteFilter: 'ALL',
+        paletteExpanded: false
+      },
+      // PDF.js Viewer state
+      pdfViewer: {
+        engine: 'canvas', // 'canvas' | 'native'
+        pdfDoc: null,
+        currentPage: 1,
+        totalPages: 1,
+        scale: 1.15,
+        renderTask: null,
+        blobUrl: null
+      },
+      // Evaluation Results state
+      results: {
+        evaluation: null,
+        auditFilter: 'ALL'
+      }
+    };
+
+    // -----------------------------------------------------------------------
+    // 2. UI UTILITIES (TOASTS & CONFIRMATION MODAL — ZERO alert()/confirm())
+    // -----------------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-neutral-900 text-white border-neutral-800',
+        error: 'bg-neutral-900 text-white border-neutral-800',
+        warning: 'bg-neutral-900 text-white border-neutral-800',
+        info: 'bg-neutral-900 text-white border-neutral-800'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs font-medium flex items-center justify-between gap-3 transition-all duration-200 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" aria-label="Dismiss" class="text-neutral-400 hover:text-white font-medium ml-2">Close</button>`;
+      toast.querySelector('button').onclick = () => toast.remove();
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentNode) toast.remove();
+      }, 4200);
+    }
+
+    function openConfirmModal({ title, body, extraHtml = '', okLabel = 'Confirm', okClass = 'bg-neutral-900 hover:bg-neutral-800', onConfirm }) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-body').textContent = body;
+      const extraEl = document.getElementById('confirm-modal-extra');
+      if (extraHtml) {
+        extraEl.innerHTML = extraHtml;
+        extraEl.classList.remove('hidden');
+      } else {
+        extraEl.classList.add('hidden');
+      }
+      const okBtn = document.getElementById('confirm-modal-ok');
+      okBtn.textContent = okLabel;
+      okBtn.className = `px-4 py-2 rounded-xl text-white font-medium text-xs sm:text-sm transition ${okClass}`;
+
+      const cleanup = () => modal.classList.add('hidden');
+      document.getElementById('confirm-modal-cancel').onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+      modal.classList.remove('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatDuration(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec));
+      const hrs = Math.floor(s / 3600);
+      const mins = Math.floor((s % 3600) / 60);
+      const secs = s % 60;
+      if (hrs > 0) {
+        return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function getPartForQuestion(qNo) {
+      if (qNo >= 1 && qNo <= 20) return 'A';
+      if (qNo >= 21 && qNo <= 60) return 'B';
+      return 'C';
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. INDEXEDDB VAULT (STORES OFFICIAL PDF BUFFERS & PARSED METADATA)
+    // -----------------------------------------------------------------------
+    const DB_NAME = 'CSIR_NET_CHEM_701_OFFICIAL_VAULT';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'official_papers';
+
+    function openVaultDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function savePaperToVault(record) {
+      const db = await openVaultDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(record);
+        tx.oncomplete = () => resolve(record);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getAllVaultPapers() {
+      const db = await openVaultDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => {
+          const list = req.result || [];
+          list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          resolve(list);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function getVaultPaperById(id) {
+      const db = await openVaultDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteVaultPaper(id) {
+      const db = await openVaultDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function renderVaultList() {
+      const container = document.getElementById('vault-list-container');
+      const countBadge = document.getElementById('vault-count-badge');
+      try {
+        const papers = await getAllVaultPapers();
+        countBadge.textContent = `${papers.length} Saved`;
+        if (!papers.length) {
+          container.innerHTML = `
+            <div class="p-6 rounded-xl bg-neutral-50 border border-dashed border-neutral-200 text-center space-y-1">
+              <p class="text-xs font-medium text-neutral-700">No saved papers yet</p>
+              <p class="text-[11px] text-neutral-400">Upload an official Question Paper PDF to store it locally.</p>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = papers.map((p) => {
+          const keyCount = Object.keys(p.parsedKeyMap || {}).length;
+          const qIdCount = Object.values(p.questionMeta || {}).filter((m) => m.questionId).length;
+          const dateStr = new Date(p.updatedAt || Date.now()).toLocaleDateString();
+          return `
+            <div class="p-4 rounded-xl border border-neutral-200 bg-neutral-50/50 hover:bg-white transition space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 class="text-xs sm:text-sm font-semibold text-neutral-900 truncate">${escapeHtml(p.title)}</h3>
+                  <p class="text-[11px] text-neutral-500 truncate mt-0.5">${escapeHtml(p.qpFileName || 'Official_Paper.pdf')} · ${p.totalPages || '?'} pages · ${dateStr}</p>
+                </div>
+                <button type="button" onclick="promptDeleteVaultPaper('${p.id}')" class="text-neutral-400 hover:text-neutral-900 text-xs font-medium px-1.5 py-0.5 rounded-md" title="Remove from Vault">Remove</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span class="px-2 py-0.5 rounded-md bg-white border border-neutral-200 text-neutral-700 font-medium">${qIdCount > 0 ? `${qIdCount} Q-IDs Mapped` : '120 Qs Ready'}</span>
+                <span class="px-2 py-0.5 rounded-md bg-white border border-neutral-200 ${keyCount > 0 ? 'text-neutral-900 font-semibold' : 'text-neutral-500'}">
+                  ${keyCount > 0 ? `${keyCount} Answer Keys` : 'Key Pending'}
+                </span>
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <button type="button" onclick="launchSavedPaper('${p.id}', 'full')"
+                        class="flex-1 py-2 px-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-medium transition">
+                  Full Exam (180m)
+                </button>
+                <button type="button" onclick="launchSavedPaper('${p.id}', 'speedrun')"
+                        class="py-2 px-3 rounded-xl bg-white hover:bg-neutral-100 text-neutral-900 border border-neutral-300 text-xs font-medium transition">
+                  Speedrun
+                </button>
+              </div>
+            </div>`;
+        }).join('');
+      } catch (err) {
+        console.error('Vault render error:', err);
+      }
+    }
+
+    function promptDeleteVaultPaper(id) {
+      openConfirmModal({
+        title: 'Delete Saved Paper?',
+        body: 'This removes the cached PDF and parsed answer key from your browser IndexedDB storage.',
+        okLabel: 'Delete',
+        okClass: 'bg-neutral-900 hover:bg-neutral-800',
+        onConfirm: async () => {
+          await deleteVaultPaper(id);
+          await renderVaultList();
+          showToast('Removed paper from local vault.', 'info');
+        }
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. PDF.js QUESTION PAPER & ANSWER KEY PARSERS
+    // -----------------------------------------------------------------------
+    async function extractQuestionMetadataFromPdf(arrayBuffer) {
+      const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer.slice(0) });
+      const pdf = await loadingTask.promise;
+      const totalPages = pdf.numPages;
+      const meta = {};
+      let sequentialIndex = 1;
+
+      for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const textContent = await page.getTextContent();
+        const pageText = textContent.items.map((item) => item.str).join(' ');
+
+        // Match NTA Question ID blocks: Question ID : 704019... Option 1 ID : ... Option 2 ID : ...
+        const qIdRegex = /Question\s*ID\s*[:\-]?\s*(\d{8,14})/gi;
+        let match;
+        while ((match = qIdRegex.exec(pageText)) !== null && sequentialIndex <= 120) {
+          const qId = match[1];
+          // Look ahead in the next 450 characters for Option 1..4 IDs
+          const slice = pageText.slice(match.index, match.index + 500);
+          const opt1 = (slice.match(/Option\s*1\s*ID\s*[:\-]?\s*(\d{8,14})/i) || [])[1] || null;
+          const opt2 = (slice.match(/Option\s*2\s*ID\s*[:\-]?\s*(\d{8,14})/i) || [])[1] || null;
+          const opt3 = (slice.match(/Option\s*3\s*ID\s*[:\-]?\s*(\d{8,14})/i) || [])[1] || null;
+          const opt4 = (slice.match(/Option\s*4\s*ID\s*[:\-]?\s*(\d{8,14})/i) || [])[1] || null;
+
+          meta[sequentialIndex] = {
+            qNo: sequentialIndex,
+            questionId: qId,
+            optionIds: [opt1, opt2, opt3, opt4],
+            pageNum
+          };
+          sequentialIndex++;
+        }
+
+        // Also check non-NTA Q.No markers if no Question IDs were found so far
+        if (sequentialIndex === 1) {
+          const qNoRegex = /(?:Q\.?\s*No\.?|Question\s*No\.?)\s*[:\-]?\s*(\d{1,3})\b/gi;
+          let qm;
+          while ((qm = qNoRegex.exec(pageText)) !== null) {
+            const num = parseInt(qm[1], 10);
+            if (num >= 1 && num <= 120 && !meta[num]) {
+              meta[num] = { qNo: num, questionId: null, optionIds: [null, null, null, null], pageNum };
+            }
+          }
+        }
+      }
+
+      // Ensure all 1..120 entries exist with reasonable estimated page fallback
+      for (let q = 1; q <= 120; q++) {
+        if (!meta[q]) {
+          const estimatedPage = Math.min(totalPages, Math.max(1, Math.ceil((q / 120) * totalPages)));
+          meta[q] = { qNo: q, questionId: null, optionIds: [null, null, null, null], pageNum: estimatedPage };
+        }
+      }
+
+      return { meta, totalPages };
+    }
+
+    async function extractTextFromPdf(arrayBuffer) {
+      const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer.slice(0) });
+      const pdf = await loadingTask.promise;
+      let fullText = '';
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        // Reconstruct lines using Y-coordinate shifts
+        let lastY = null;
+        let line = '';
+        for (const item of content.items) {
+          const y = item.transform ? Math.round(item.transform[5]) : null;
+          if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
+            fullText += line.trim() + '\n';
+            line = '';
+          }
+          line += item.str + ' ';
+          lastY = y;
+        }
+        fullText += line.trim() + '\n';
+      }
+      return fullText;
+    }
+
+    function parseOfficialAnswerKeyText(rawText, questionMeta = {}) {
+      const keyMap = {};
+      if (!rawText || !rawText.trim()) return keyMap;
+
+      // Build reverse lookup by Question ID -> qNo and Option ID -> choice (1..4)
+      const qIdToQNo = {};
+      const optIdToChoice = {};
+      for (let q = 1; q <= 120; q++) {
+        const m = questionMeta[q];
+        if (m && m.questionId) {
+          qIdToQNo[m.questionId] = q;
+          (m.optionIds || []).forEach((oid, idx) => {
+            if (oid) optIdToChoice[oid] = idx + 1;
+          });
+        }
+      }
+
+      const lines = rawText.split(/\r?\n/);
+      let sequentialFallbackQ = 1;
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+
+        // Pattern A: NTA Question ID (8-14 digits) followed by Option ID (8-14 digits) or DROP or 1-4
+        const idPairMatch = line.match(/\b(\d{8,14})\b[\s:|,\-]+(?:(\d{8,14})|(DROP|DROPPED)|([1-4A-D]))\b/i);
+        if (idPairMatch) {
+          const qId = idPairMatch[1];
+          const optId = idPairMatch[2];
+          const isDrop = idPairMatch[3];
+          const shortChoice = idPairMatch[4];
+
+          let targetQ = qIdToQNo[qId];
+          if (!targetQ && sequentialFallbackQ <= 120) {
+            targetQ = sequentialFallbackQ++;
+          }
+
+          if (targetQ) {
+            if (isDrop) {
+              keyMap[targetQ] = { answer: 'DROP', rawKeyId: qId };
+            } else if (optId) {
+              const mappedOpt = optIdToChoice[optId];
+              if (mappedOpt) {
+                keyMap[targetQ] = { answer: mappedOpt, rawKeyId: optId };
+              } else {
+                // Fallback: compare last digit of Option ID against questionMeta optionIds suffix
+                const qOpts = (questionMeta[targetQ] && questionMeta[targetQ].optionIds) || [];
+                const suffixIdx = qOpts.findIndex((o) => o && o.slice(-2) === optId.slice(-2));
+                keyMap[targetQ] = { answer: suffixIdx >= 0 ? suffixIdx + 1 : 1, rawKeyId: optId };
+              }
+            } else if (shortChoice) {
+              const normalized = normalizeChoiceToken(shortChoice);
+              if (normalized) keyMap[targetQ] = { answer: normalized, rawKeyId: qId };
+            }
+          }
+          continue;
+        }
+
+        // Pattern B: Question Number (1..120) followed by 1-4, A-D, or DROP
+        const seqMatch = line.match(/^(?:Q\.?\s*)?(\d{1,3})\b[\s.:|\-)]+(?:(DROP|DROPPED)|([1-4A-D]))\b/i);
+        if (seqMatch) {
+          const qNo = parseInt(seqMatch[1], 10);
+          if (qNo >= 1 && qNo <= 120) {
+            if (seqMatch[2]) {
+              keyMap[qNo] = { answer: 'DROP', rawKeyId: 'DROP' };
+            } else {
+              const normalized = normalizeChoiceToken(seqMatch[3]);
+              if (normalized) keyMap[qNo] = { answer: normalized, rawKeyId: String(normalized) };
+            }
+          }
+        }
+      }
+
+      return keyMap;
+    }
+
+    function normalizeChoiceToken(tok) {
+      if (!tok) return null;
+      const u = String(tok).trim().toUpperCase();
+      if (u === '1' || u === 'A') return 1;
+      if (u === '2' || u === 'B') return 2;
+      if (u === '3' || u === 'C') return 3;
+      if (u === '4' || u === 'D') return 4;
+      if (u.startsWith('DROP')) return 'DROP';
+      return null;
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. BUILDER UI HANDLERS
+    // -----------------------------------------------------------------------
+    function toggleDownloadGuide() {
+      const content = document.getElementById('download-guide-content');
+      const label = document.getElementById('guide-toggle-label');
+      const chevron = document.getElementById('guide-chevron');
+      const isHidden = content.classList.toggle('hidden');
+      label.textContent = isHidden ? 'Show' : 'Hide';
+      chevron.classList.toggle('rotate-180', !isHidden);
+    }
+
+    function toggleBuilderRawKey() {
+      const box = document.getElementById('builder-raw-key-box');
+      const txt = document.getElementById('raw-key-toggle-text');
+      const isHidden = box.classList.toggle('hidden');
+      txt.textContent = isHidden ? 'Show' : 'Hide';
+    }
+
+    async function handleQuestionPdfUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('qp-upload-status');
+      const pageBadge = document.getElementById('qp-page-badge');
+      statusEl.textContent = 'Parsing Question Paper PDF...';
+      statusEl.className = 'text-[11px] font-medium text-neutral-900 truncate';
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const { meta, totalPages } = await extractQuestionMetadataFromPdf(buffer);
+        appState.builder.qpBuffer = buffer;
+        appState.builder.qpFileName = file.name;
+        appState.builder.questionMeta = meta;
+        appState.builder.totalPages = totalPages;
+
+        // Auto-populate Exam Title if empty
+        const titleInput = document.getElementById('paper-title-input');
+        if (!titleInput.value.trim()) {
+          titleInput.value = file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ');
+        }
+
+        const qIdCount = Object.values(meta).filter((m) => m.questionId).length;
+        pageBadge.textContent = `${totalPages} Pages`;
+        pageBadge.classList.remove('hidden');
+        statusEl.textContent = qIdCount > 0
+          ? `${file.name} (${qIdCount} Question IDs mapped)`
+          : `${file.name} (${totalPages} pages loaded)`;
+        statusEl.className = 'text-[11px] font-medium text-neutral-900 truncate';
+
+        // Re-parse answer key if already present so Question IDs link cleanly
+        if (appState.builder.rawKeyText) {
+          handleBuilderRawKeyInput();
+        }
+        showToast('Question Paper PDF parsed successfully.', 'success');
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = 'Failed to parse PDF. Check the selected file.';
+        statusEl.className = 'text-[11px] font-medium text-neutral-900 truncate';
+        showToast('Error reading Question Paper PDF.', 'error');
+      }
+    }
+
+    async function handleAnswerKeyPdfUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('ak-upload-status');
+      statusEl.textContent = 'Extracting Answer Key PDF...';
+      statusEl.className = 'text-[11px] font-medium text-neutral-900 truncate';
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const extractedText = await extractTextFromPdf(buffer);
+        appState.builder.rawKeyText = extractedText;
+        document.getElementById('builder-raw-key-textarea').value = extractedText;
+
+        const parsed = parseOfficialAnswerKeyText(extractedText, appState.builder.questionMeta);
+        appState.builder.parsedKeyMap = parsed;
+        const count = Object.keys(parsed).length;
+
+        const matchBadge = document.getElementById('ak-match-badge');
+        matchBadge.textContent = `${count}/120 Keys`;
+        matchBadge.classList.remove('hidden');
+
+        document.getElementById('builder-raw-key-count').textContent = `${count} keys parsed`;
+        statusEl.textContent = count > 0
+          ? `${file.name} (${count} keys matched)`
+          : `Loaded ${file.name} — verify format in raw text box`;
+        statusEl.className = 'text-[11px] font-medium text-neutral-900 truncate';
+
+        showToast(`Parsed ${count} answer keys from PDF.`, count > 0 ? 'success' : 'warning');
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = 'Failed to read Answer Key PDF.';
+        statusEl.className = 'text-[11px] font-medium text-neutral-900 truncate';
+        showToast('Error parsing Answer Key PDF.', 'error');
+      }
+    }
+
+    function handleBuilderRawKeyInput() {
+      const raw = document.getElementById('builder-raw-key-textarea').value;
+      appState.builder.rawKeyText = raw;
+      const parsed = parseOfficialAnswerKeyText(raw, appState.builder.questionMeta);
+      appState.builder.parsedKeyMap = parsed;
+      const count = Object.keys(parsed).length;
+      document.getElementById('builder-raw-key-count').textContent = `${count} keys parsed`;
+      const matchBadge = document.getElementById('ak-match-badge');
+      if (count > 0) {
+        matchBadge.textContent = `${count}/120 Keys`;
+        matchBadge.classList.remove('hidden');
+      } else {
+        matchBadge.classList.add('hidden');
+      }
+    }
+
+    function selectExamMode(mode) {
+      appState.builder.mode = mode;
+      const fullBtn = document.getElementById('mode-btn-full');
+      const speedBtn = document.getElementById('mode-btn-speedrun');
+      const speedPanel = document.getElementById('speedrun-config-panel');
+
+      if (mode === 'full') {
+        fullBtn.className = 'p-4 rounded-xl border-2 border-neutral-900 bg-neutral-50 text-left transition flex flex-col justify-between';
+        speedBtn.className = 'p-4 rounded-xl border border-neutral-200 hover:border-neutral-400 bg-white text-left transition flex flex-col justify-between';
+        speedPanel.classList.add('hidden');
+      } else {
+        speedBtn.className = 'p-4 rounded-xl border-2 border-neutral-900 bg-neutral-50 text-left transition flex flex-col justify-between';
+        fullBtn.className = 'p-4 rounded-xl border border-neutral-200 hover:border-neutral-400 bg-white text-left transition flex flex-col justify-between';
+        speedPanel.classList.remove('hidden');
+        updateSpeedrunTargetHint();
+      }
+    }
+
+    function syncSpeedrunDurationPreset() {
+      const preset = document.getElementById('speedrun-duration-preset').value;
+      const customInput = document.getElementById('speedrun-custom-mins');
+      if (preset !== 'custom') {
+        customInput.value = preset;
+      }
+      updateSpeedrunTargetHint();
+    }
+
+    function updateSpeedrunTargetHint() {
+      const scope = document.getElementById('speedrun-scope-select').value;
+      const mins = Math.max(5, parseInt(document.getElementById('speedrun-custom-mins').value || '90', 10));
+      appState.builder.speedrunScope = scope;
+      appState.builder.speedrunMinutes = mins;
+
+      const maxQs = scope === 'ALL' ? 75 : PART_CONFIG[scope].maxAttempts;
+      const targetSec = ((mins * 60) / maxQs).toFixed(1);
+      document.getElementById('speedrun-target-hint').firstElementChild.textContent =
+        `Target Pace: ${targetSec} sec / question (for ${maxQs} max attempts)`;
+    }
+
+    function resetBuilderForm() {
+      appState.builder = {
+        title: '',
+        qpBuffer: null,
+        qpFileName: '',
+        questionMeta: {},
+        totalPages: 0,
+        rawKeyText: '',
+        parsedKeyMap: {},
+        mode: 'full',
+        speedrunScope: 'ALL',
+        speedrunMinutes: 90
+      };
+      document.getElementById('paper-title-input').value = '';
+      document.getElementById('qp-pdf-input').value = '';
+      document.getElementById('ak-pdf-input').value = '';
+      document.getElementById('builder-raw-key-textarea').value = '';
+      document.getElementById('qp-upload-status').textContent = 'No file selected';
+      document.getElementById('qp-upload-status').className = 'text-[11px] text-neutral-500 truncate';
+      document.getElementById('ak-upload-status').textContent = 'Optional before exam (can add before scoring)';
+      document.getElementById('ak-upload-status').className = 'text-[11px] text-neutral-500 truncate';
+      document.getElementById('qp-page-badge').classList.add('hidden');
+      document.getElementById('ak-match-badge').classList.add('hidden');
+      selectExamMode('full');
+      showToast('Builder form reset.', 'info');
+    }
+
+    async function launchFromBuilder() {
+      if (!appState.builder.qpBuffer) {
+        showToast('Please upload the Official Question Paper PDF first.', 'warning');
+        return;
+      }
+
+      const title = document.getElementById('paper-title-input').value.trim() ||
+        appState.builder.qpFileName.replace(/\.pdf$/i, '') ||
+        'CSIR-UGC NET Chemical Sciences Official Paper';
+
+      const paperId = 'paper_' + Date.now();
+      const record = {
+        id: paperId,
+        title,
+        qpFileName: appState.builder.qpFileName,
+        qpBuffer: appState.builder.qpBuffer,
+        questionMeta: appState.builder.questionMeta,
+        totalPages: appState.builder.totalPages,
+        rawKeyText: appState.builder.rawKeyText,
+        parsedKeyMap: appState.builder.parsedKeyMap,
+        updatedAt: Date.now()
+      };
+
+      try {
+        await savePaperToVault(record);
+        await renderVaultList();
+      } catch (err) {
+        console.warn('IndexedDB save skipped:', err);
+      }
+
+      const mode = appState.builder.mode;
+      const scope = mode === 'speedrun' ? appState.builder.speedrunScope : 'ALL';
+      const durationMinutes = mode === 'speedrun' ? appState.builder.speedrunMinutes : 180;
+
+      startOfficialExam({
+        paperRecord: record,
+        mode,
+        scope,
+        durationMinutes
+      });
+    }
+
+    async function launchSavedPaper(paperId, mode) {
+      const record = await getVaultPaperById(paperId);
+      if (!record) {
+        showToast('Saved paper not found in IndexedDB.', 'error');
+        return;
+      }
+      const durationMinutes = mode === 'speedrun' ? 90 : 180;
+      startOfficialExam({
+        paperRecord: record,
+        mode,
+        scope: 'ALL',
+        durationMinutes
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. CBT EXAM ENGINE & TOP STRIP + SIDE-BY-SIDE WORKSPACE
+    // -----------------------------------------------------------------------
+    function startOfficialExam({ paperRecord, mode, scope = 'ALL', durationMinutes = 180 }) {
+      // Clear any running timer
+      if (appState.exam.timerInterval) {
+        clearInterval(appState.exam.timerInterval);
+      }
+
+      // Build allowed questions list
+      const allowed = [];
+      if (scope === 'ALL') {
+        for (let q = 1; q <= 120; q++) allowed.push(q);
+      } else {
+        const cfg = PART_CONFIG[scope];
+        for (let q = cfg.start; q <= cfg.end; q++) allowed.push(q);
+      }
+
+      const totalSec = durationMinutes * 60;
+      appState.exam = {
+        activePaperId: paperRecord.id,
+        title: paperRecord.title,
+        qpBuffer: paperRecord.qpBuffer,
+        questionMeta: paperRecord.questionMeta || {},
+        rawKeyText: paperRecord.rawKeyText || '',
+        parsedKeyMap: paperRecord.parsedKeyMap || {},
+        mode,
+        scope,
+        allowedQuestions: allowed,
+        currentQ: allowed[0],
+        responses: {},
+        marked: {},
+        visited: { [allowed[0]]: true },
+        timeSpent: {},
+        durationSec: totalSec,
+        remainingSec: totalSec,
+        startedAt: Date.now(),
+        timerInterval: null,
+        paletteFilter: scope === 'ALL' ? 'ALL' : scope,
+        paletteExpanded: false
+      };
+
+      // Switch Views
+      document.getElementById('view-builder').classList.add('hidden');
+      document.getElementById('view-results').classList.add('hidden');
+      document.getElementById('view-exam').classList.remove('hidden');
+
+      // Configure Header & Speedrun HUD
+      document.getElementById('exam-header-title').textContent = paperRecord.title;
+      const modePill = document.getElementById('exam-mode-pill');
+      const hud = document.getElementById('speedrun-hud');
+      if (mode === 'speedrun') {
+        modePill.textContent = scope === 'ALL' ? 'SPEEDRUN' : `PART ${scope} SPRINT`;
+        modePill.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono-code font-medium bg-neutral-100 text-neutral-900 border border-neutral-300 shrink-0';
+        hud.classList.remove('hidden');
+        hud.classList.add('flex');
+      } else {
+        modePill.textContent = 'FULL CBT (180M)';
+        modePill.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono-code font-medium bg-neutral-900 text-white shrink-0';
+        hud.classList.add('hidden');
+        hud.classList.remove('flex');
+      }
+
+      // Reset split ratio to 50/50
+      setSplitRatio(50);
+
+      // Initialize PDF Viewer
+      refreshExamPdfViewer();
+
+      // Render Top Strip & Active Question
+      renderTopQuestionPalette();
+      renderCurrentQuestionPanel();
+      updateTimerAndPaceHUD();
+
+      // Start 1-Second Exam Loop
+      appState.exam.timerInterval = setInterval(() => {
+        appState.exam.remainingSec--;
+        const cq = appState.exam.currentQ;
+        appState.exam.timeSpent[cq] = (appState.exam.timeSpent[cq] || 0) + 1;
+        document.getElementById('current-q-time-display').textContent = formatDuration(appState.exam.timeSpent[cq]);
+        updateTimerAndPaceHUD();
+
+        if (appState.exam.remainingSec <= 0) {
+          clearInterval(appState.exam.timerInterval);
+          showToast('Time is up! Submitting your exam automatically.', 'warning');
+          finalizeAndShowResults();
+        }
+      }, 1000);
+    }
+
+    function updateTimerAndPaceHUD() {
+      const rem = appState.exam.remainingSec;
+      const display = document.getElementById('exam-timer-display');
+      display.textContent = formatDuration(rem);
+
+      if (rem <= 180) {
+        display.className = 'font-mono-code text-sm sm:text-base font-semibold text-neutral-900 timer-critical';
+      } else {
+        display.className = 'font-mono-code text-sm sm:text-base font-semibold text-neutral-900';
+      }
+
+      if (appState.exam.mode === 'speedrun') {
+        const elapsed = Math.max(1, appState.exam.durationSec - rem);
+        const answeredCount = Object.values(appState.exam.responses).filter((v) => v !== null && v !== undefined).length;
+        const maxQs = appState.exam.scope === 'ALL' ? 75 : PART_CONFIG[appState.exam.scope].maxAttempts;
+        const targetSec = (appState.exam.durationSec / maxQs).toFixed(1);
+        const avgPace = answeredCount > 0 ? (elapsed / answeredCount).toFixed(1) : '--';
+
+        document.getElementById('hud-avg-pace').textContent = `${avgPace} s/Q`;
+        document.getElementById('hud-target-pace').textContent = `${targetSec} s/Q`;
+        document.getElementById('hud-answered-count').textContent = `${answeredCount}/${maxQs}`;
+      }
+    }
+
+    function getQuestionStatusClass(qNo) {
+      const hasAns = appState.exam.responses[qNo] !== null && appState.exam.responses[qNo] !== undefined;
+      const isMarked = !!appState.exam.marked[qNo];
+      const isVisited = !!appState.exam.visited[qNo];
+
+      if (hasAns && isMarked) return 'status-answered-marked';
+      if (isMarked) return 'status-marked';
+      if (hasAns) return 'status-answered';
+      if (isVisited) return 'status-not-answered';
+      return 'status-not-visited';
+    }
+
+    function setPalettePartFilter(part) {
+      appState.exam.paletteFilter = part;
+      ['ALL', 'A', 'B', 'C'].forEach((p) => {
+        const btn = document.getElementById(`part-tab-${p}`);
+        if (!btn) return;
+        if (p === part) {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-neutral-900 text-white transition shrink-0';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-white hover:bg-neutral-100 text-neutral-700 border border-neutral-200 transition shrink-0';
+        }
+      });
+      renderTopQuestionPalette();
+    }
+
+    function togglePaletteExpand() {
+      appState.exam.paletteExpanded = !appState.exam.paletteExpanded;
+      const strip = document.getElementById('question-palette-strip');
+      const btn = document.getElementById('palette-expand-btn');
+      const leftArrow = document.getElementById('strip-scroll-left');
+      const rightArrow = document.getElementById('strip-scroll-right');
+
+      if (appState.exam.paletteExpanded) {
+        strip.className = 'flex-1 flex flex-wrap items-center gap-1.5 px-3 py-2.5 max-h-44 overflow-y-auto thin-scroll';
+        btn.textContent = 'Collapse Strip';
+        leftArrow.classList.add('hidden');
+        rightArrow.classList.add('hidden');
+      } else {
+        strip.className = 'flex-1 flex items-center gap-1.5 px-3 py-2 overflow-x-auto thin-scroll';
+        btn.textContent = 'Expand Grid';
+        leftArrow.classList.remove('hidden');
+        rightArrow.classList.remove('hidden');
+        scrollActiveChipIntoView();
+      }
+    }
+
+    function scrollQuestionStrip(delta) {
+      const strip = document.getElementById('question-palette-strip');
+      strip.scrollBy({ left: delta, behavior: 'smooth' });
+    }
+
+    function scrollActiveChipIntoView() {
+      const activeChip = document.querySelector('#question-palette-strip .nta-chip-active');
+      if (activeChip && !appState.exam.paletteExpanded) {
+        activeChip.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+    }
+
+    function renderTopQuestionPalette() {
+      const strip = document.getElementById('question-palette-strip');
+      const filter = appState.exam.paletteFilter;
+      const allowedSet = new Set(appState.exam.allowedQuestions);
+
+      // Count statuses & part attempts
+      let ansCount = 0;
+      let notAnsCount = 0;
+      let markedCount = 0;
+      let ansMarkedCount = 0;
+      let unvisitedCount = 0;
+      const partAttempts = { A: 0, B: 0, C: 0 };
+
+      for (const q of appState.exam.allowedQuestions) {
+        const hasAns = appState.exam.responses[q] !== null && appState.exam.responses[q] !== undefined;
+        const isMarked = !!appState.exam.marked[q];
+        const isVisited = !!appState.exam.visited[q];
+
+        if (hasAns) partAttempts[getPartForQuestion(q)]++;
+
+        if (hasAns && isMarked) ansMarkedCount++;
+        else if (isMarked) markedCount++;
+        else if (hasAns) ansCount++;
+        else if (isVisited) notAnsCount++;
+        else unvisitedCount++;
+      }
+
+      document.getElementById('leg-ans').textContent = ansCount;
+      document.getElementById('leg-not-ans').textContent = notAnsCount;
+      document.getElementById('leg-marked').textContent = markedCount;
+      document.getElementById('leg-ans-marked').textContent = ansMarkedCount;
+      document.getElementById('leg-unvisited').textContent = unvisitedCount;
+
+      document.getElementById('tab-badge-A').textContent = `(${partAttempts.A}/15)`;
+      document.getElementById('tab-badge-B').textContent = `(${partAttempts.B}/35)`;
+      document.getElementById('tab-badge-C').textContent = `(${partAttempts.C}/25)`;
+
+      // Filter chips to render
+      const questionsToRender = appState.exam.allowedQuestions.filter((q) => {
+        if (!allowedSet.has(q)) return false;
+        if (filter === 'ALL') return true;
+        return getPartForQuestion(q) === filter;
+      });
+
+      strip.innerHTML = questionsToRender.map((q) => {
+        const statusCls = getQuestionStatusClass(q);
+        const activeCls = q === appState.exam.currentQ ? 'nta-chip-active' : '';
+        return `<button type="button" onclick="jumpToQuestion(${q})"
+                        class="nta-chip w-8 h-8 shrink-0 text-xs font-bold flex items-center justify-center ${statusCls} ${activeCls}">
+                  ${q}
+                </button>`;
+      }).join('');
+
+      setTimeout(scrollActiveChipIntoView, 20);
+    }
+
+    function jumpToQuestion(qNo) {
+      if (!appState.exam.allowedQuestions.includes(qNo)) return;
+      appState.exam.currentQ = qNo;
+      appState.exam.visited[qNo] = true;
+      renderTopQuestionPalette();
+      renderCurrentQuestionPanel();
+    }
+
+    function renderCurrentQuestionPanel() {
+      const qNo = appState.exam.currentQ;
+      const partKey = getPartForQuestion(qNo);
+      const partCfg = PART_CONFIG[partKey];
+      const meta = appState.exam.questionMeta[qNo] || {};
+
+      document.getElementById('current-q-number-badge').textContent = `Question ${qNo}`;
+      document.getElementById('current-q-part-badge').textContent = `${partCfg.name} · ${partCfg.label}`;
+      document.getElementById('current-q-marks-badge').textContent = `+${partCfg.pos.toFixed(1)} / -${partCfg.neg.toFixed(1)}`;
+      document.getElementById('current-q-time-display').textContent = formatDuration(appState.exam.timeSpent[qNo] || 0);
+
+      // Show Question ID badge if detected
+      const qIdBadge = document.getElementById('current-q-id-badge');
+      if (meta.questionId) {
+        qIdBadge.textContent = `Q-ID: ${meta.questionId}`;
+        qIdBadge.classList.remove('hidden');
+      } else {
+        qIdBadge.classList.add('hidden');
+      }
+
+      // Show "Locate Q" PDF jump button if pageNum is known
+      const locateBtn = document.getElementById('jump-to-q-page-btn');
+      if (meta.pageNum && appState.pdfViewer.engine === 'canvas') {
+        locateBtn.textContent = `Locate Q (P.${meta.pageNum})`;
+        locateBtn.classList.remove('hidden');
+      } else {
+        locateBtn.classList.add('hidden');
+      }
+
+      // Update Part Attempt Limit Banner
+      let partAttemptCount = 0;
+      for (let q = partCfg.start; q <= partCfg.end; q++) {
+        if (appState.exam.responses[q] !== null && appState.exam.responses[q] !== undefined) {
+          partAttemptCount++;
+        }
+      }
+      document.getElementById('part-cap-text').innerHTML =
+        `${partCfg.name} Attempt Limit: <strong class="font-semibold text-neutral-900">${partAttemptCount} / ${partCfg.maxAttempts}</strong> questions counted (First ${partCfg.maxAttempts} attempted are evaluated)`;
+      const capWarn = document.getElementById('part-cap-warning');
+      if (partAttemptCount >= partCfg.maxAttempts) {
+        capWarn.classList.remove('hidden');
+      } else {
+        capWarn.classList.add('hidden');
+      }
+
+      // Update Option Cards & Option IDs
+      const selectedOpt = appState.exam.responses[qNo] || null;
+      document.querySelectorAll('#options-container .option-card').forEach((card) => {
+        const optNum = parseInt(card.getAttribute('data-opt'), 10);
+        const radio = card.querySelector('.opt-radio');
+        const check = card.querySelector('.opt-check');
+        const optIdLabel = document.getElementById(`opt-id-label-${optNum}`);
+
+        const optId = meta.optionIds && meta.optionIds[optNum - 1];
+        if (optId) {
+          optIdLabel.textContent = `Option ID: ${optId}`;
+          optIdLabel.classList.remove('hidden');
+        } else {
+          optIdLabel.classList.add('hidden');
+        }
+
+        if (selectedOpt === optNum) {
+          card.className = 'option-card w-full p-4 rounded-2xl border-2 border-neutral-900 bg-neutral-50 text-left transition flex items-center justify-between gap-3';
+          radio.className = 'opt-radio w-8 h-8 rounded-xl bg-neutral-900 border border-neutral-900 flex items-center justify-center font-mono-code font-semibold text-xs text-white transition';
+          check.classList.remove('hidden');
+        } else {
+          card.className = 'option-card w-full p-4 rounded-2xl border border-neutral-200 hover:border-neutral-900 bg-white text-left transition flex items-center justify-between gap-3 group';
+          radio.className = 'opt-radio w-8 h-8 rounded-xl border border-neutral-300 group-hover:border-neutral-900 flex items-center justify-center font-mono-code font-semibold text-xs text-neutral-700 transition';
+          check.classList.add('hidden');
+        }
+      });
+    }
+
+    function selectOption(optNum) {
+      const qNo = appState.exam.currentQ;
+      appState.exam.responses[qNo] = optNum;
+      appState.exam.visited[qNo] = true;
+      renderTopQuestionPalette();
+      renderCurrentQuestionPanel();
+    }
+
+    function clearCurrentResponse() {
+      const qNo = appState.exam.currentQ;
+      delete appState.exam.responses[qNo];
+      appState.exam.marked[qNo] = false;
+      renderTopQuestionPalette();
+      renderCurrentQuestionPanel();
+    }
+
+    function saveAndNext() {
+      const qNo = appState.exam.currentQ;
+      appState.exam.visited[qNo] = true;
+      navigateQuestion(1);
+    }
+
+    function markForReviewAndNext() {
+      const qNo = appState.exam.currentQ;
+      appState.exam.marked[qNo] = true;
+      appState.exam.visited[qNo] = true;
+      navigateQuestion(1);
+    }
+
+    function navigateQuestion(step) {
+      const list = appState.exam.allowedQuestions;
+      const idx = list.indexOf(appState.exam.currentQ);
+      if (idx === -1) return;
+      const nextIdx = (idx + step + list.length) % list.length;
+      jumpToQuestion(list[nextIdx]);
+    }
+
+    // Keyboard shortcuts during CBT exam
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('view-exam').classList.contains('hidden')) return;
+      if (!document.getElementById('key-editor-modal').classList.contains('hidden')) return;
+      if (!document.getElementById('confirm-modal').classList.contains('hidden')) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+      if (['1', '2', '3', '4'].includes(e.key)) {
+        selectOption(parseInt(e.key, 10));
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        navigateQuestion(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        navigateQuestion(-1);
+      } else if (e.key.toLowerCase() === 'm') {
+        markForReviewAndNext();
+      } else if (e.key.toLowerCase() === 'c') {
+        clearCurrentResponse();
+      }
+    });
+
+    // -----------------------------------------------------------------------
+    // 7. DUAL-ENGINE PDF VIEWER & DRAGGABLE SIDE-BY-SIDE SPLIT RESIZER
+    // -----------------------------------------------------------------------
+    async function refreshExamPdfViewer() {
+      const buffer = appState.exam.qpBuffer;
+      if (!buffer) return;
+
+      // Clean old native blob URL if any
+      if (appState.pdfViewer.blobUrl) {
+        URL.revokeObjectURL(appState.pdfViewer.blobUrl);
+        appState.pdfViewer.blobUrl = null;
+      }
+
+      const blob = new Blob([buffer], { type: 'application/pdf' });
+      appState.pdfViewer.blobUrl = URL.createObjectURL(blob);
+      document.getElementById('pdf-native-iframe').src = appState.pdfViewer.blobUrl;
+
+      try {
+        const loadingTask = pdfjsLib.getDocument({ data: buffer.slice(0) });
+        const pdfDoc = await loadingTask.promise;
+        appState.pdfViewer.pdfDoc = pdfDoc;
+        appState.pdfViewer.totalPages = pdfDoc.numPages;
+        appState.pdfViewer.currentPage = 1;
+        document.getElementById('pdf-total-pages').textContent = pdfDoc.numPages;
+        document.getElementById('pdf-page-input').max = pdfDoc.numPages;
+        switchPdfEngine('canvas');
+        await fitPdfWidth();
+      } catch (err) {
+        console.warn('PDF.js canvas fallback to native:', err);
+        switchPdfEngine('native');
+      }
+    }
+
+    function switchPdfEngine(engine) {
+      appState.pdfViewer.engine = engine;
+      const canvasWrap = document.getElementById('pdf-canvas-wrapper');
+      const nativeFrame = document.getElementById('pdf-native-iframe');
+      const canvasBtn = document.getElementById('pdf-engine-canvas-btn');
+      const nativeBtn = document.getElementById('pdf-engine-native-btn');
+      const pageCtrls = document.getElementById('canvas-page-controls');
+      const zoomCtrls = document.getElementById('canvas-zoom-controls');
+
+      if (engine === 'canvas') {
+        canvasWrap.classList.remove('hidden');
+        nativeFrame.classList.add('hidden');
+        canvasBtn.className = 'px-2 py-0.5 rounded-md bg-neutral-900 text-white font-medium';
+        nativeBtn.className = 'px-2 py-0.5 rounded-md text-neutral-600 hover:text-neutral-900 font-medium';
+        pageCtrls.classList.remove('hidden');
+        zoomCtrls.classList.remove('hidden');
+        renderPdfPage(appState.pdfViewer.currentPage);
+      } else {
+        canvasWrap.classList.add('hidden');
+        nativeFrame.classList.remove('hidden');
+        nativeBtn.className = 'px-2 py-0.5 rounded-md bg-neutral-900 text-white font-medium';
+        canvasBtn.className = 'px-2 py-0.5 rounded-md text-neutral-600 hover:text-neutral-900 font-medium';
+        pageCtrls.classList.add('hidden');
+        zoomCtrls.classList.add('hidden');
+      }
+    }
+
+    async function renderPdfPage(pageNum) {
+      const pdfDoc = appState.pdfViewer.pdfDoc;
+      if (!pdfDoc) return;
+      const clamped = Math.min(pdfDoc.numPages, Math.max(1, pageNum));
+      appState.pdfViewer.currentPage = clamped;
+      document.getElementById('pdf-page-input').value = clamped;
+      document.getElementById('pdf-zoom-label').textContent = `${Math.round(appState.pdfViewer.scale * 100)}%`;
+
+      try {
+        if (appState.pdfViewer.renderTask) {
+          appState.pdfViewer.renderTask.cancel();
+        }
+        const page = await pdfDoc.getPage(clamped);
+        const viewport = page.getViewport({ scale: appState.pdfViewer.scale });
+        const canvas = document.getElementById('pdf-render-canvas');
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+
+        canvas.width = Math.floor(viewport.width * dpr);
+        canvas.height = Math.floor(viewport.height * dpr);
+        canvas.style.width = `${Math.floor(viewport.width)}px`;
+        canvas.style.height = `${Math.floor(viewport.height)}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const renderTask = page.render({ canvasContext: ctx, viewport });
+        appState.pdfViewer.renderTask = renderTask;
+        await renderTask.promise;
+      } catch (err) {
+        if (err && err.name !== 'RenderingCancelledException') {
+          console.error('PDF render error:', err);
+        }
+      }
+    }
+
+    function changePdfPage(delta) {
+      renderPdfPage(appState.pdfViewer.currentPage + delta);
+    }
+
+    function jumpToPdfPageInput() {
+      const val = parseInt(document.getElementById('pdf-page-input').value || '1', 10);
+      renderPdfPage(val);
+    }
+
+    function jumpToCurrentQuestionPage() {
+      const meta = appState.exam.questionMeta[appState.exam.currentQ];
+      if (meta && meta.pageNum) {
+        renderPdfPage(meta.pageNum);
+      }
+    }
+
+    function adjustPdfZoom(delta) {
+      appState.pdfViewer.scale = Math.min(2.6, Math.max(0.5, +(appState.pdfViewer.scale + delta).toFixed(2)));
+      renderPdfPage(appState.pdfViewer.currentPage);
+    }
+
+    async function fitPdfWidth() {
+      const pdfDoc = appState.pdfViewer.pdfDoc;
+      if (!pdfDoc) return;
+      const page = await pdfDoc.getPage(appState.pdfViewer.currentPage);
+      const unscaledViewport = page.getViewport({ scale: 1 });
+      const containerWidth = document.getElementById('pdf-canvas-wrapper').clientWidth - 28;
+      if (containerWidth > 100) {
+        appState.pdfViewer.scale = +(containerWidth / unscaledViewport.width).toFixed(2);
+      }
+      renderPdfPage(appState.pdfViewer.currentPage);
+    }
+
+    function setSplitRatio(leftPercent) {
+      const leftPane = document.getElementById('pdf-split-pane');
+      leftPane.style.width = `${leftPercent}%`;
+      if (appState.pdfViewer.engine === 'canvas') {
+        fitPdfWidth();
+      }
+    }
+
+    // Initialize Draggable Resizer (Mouse + Touch)
+    (function initSplitResizer() {
+      const resizer = document.getElementById('split-resizer');
+      const workspace = document.getElementById('exam-workspace');
+      const leftPane = document.getElementById('pdf-split-pane');
+      const iframe = document.getElementById('pdf-native-iframe');
+      let isDragging = false;
+
+      const onMove = (clientX) => {
+        if (!isDragging) return;
+        const rect = workspace.getBoundingClientRect();
+        const offsetX = clientX - rect.left;
+        const pct = Math.min(78, Math.max(22, (offsetX / rect.width) * 100));
+        leftPane.style.width = `${pct.toFixed(2)}%`;
+      };
+
+      const stopDrag = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        resizer.classList.remove('dragging');
+        iframe.style.pointerEvents = 'auto';
+        if (appState.pdfViewer.engine === 'canvas') {
+          fitPdfWidth();
+        }
+      };
+
+      resizer.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        isDragging = true;
+        resizer.classList.add('dragging');
+        iframe.style.pointerEvents = 'none';
+      });
+      window.addEventListener('mousemove', (e) => onMove(e.clientX));
+      window.addEventListener('mouseup', stopDrag);
+
+      resizer.addEventListener('touchstart', () => {
+        isDragging = true;
+        resizer.classList.add('dragging');
+        iframe.style.pointerEvents = 'none';
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) onMove(e.touches[0].clientX);
+      }, { passive: true });
+      window.addEventListener('touchend', stopDrag);
+    })();
+
+    // -----------------------------------------------------------------------
+    // 8. ANSWER KEY MODAL & EXAM SUBMISSION / EXIT WORKFLOWS
+    // -----------------------------------------------------------------------
+    function openKeyModal() {
+      const isExam = !document.getElementById('view-exam').classList.contains('hidden');
+      const currentRaw = isExam ? appState.exam.rawKeyText : (appState.exam.rawKeyText || appState.builder.rawKeyText);
+      const currentMap = isExam ? appState.exam.parsedKeyMap : (appState.exam.parsedKeyMap || appState.builder.parsedKeyMap);
+
+      document.getElementById('modal-key-textarea').value = currentRaw || '';
+      document.getElementById('modal-key-status').textContent = `${Object.keys(currentMap || {}).length} keys active`;
+      document.getElementById('key-editor-modal').classList.remove('hidden');
+    }
+
+    function closeKeyModal() {
+      document.getElementById('key-editor-modal').classList.add('hidden');
+    }
+
+    async function handleModalKeyPdfUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const buffer = await file.arrayBuffer();
+        const text = await extractTextFromPdf(buffer);
+        document.getElementById('modal-key-textarea').value = text;
+        const meta = appState.exam.questionMeta || appState.builder.questionMeta || {};
+        const parsed = parseOfficialAnswerKeyText(text, meta);
+        document.getElementById('modal-key-status').textContent = `Extracted ${Object.keys(parsed).length} keys from ${file.name}`;
+      } catch (err) {
+        showToast('Could not extract text from Answer Key PDF.', 'error');
+      }
+    }
+
+    async function applyModalKeyChanges() {
+      const raw = document.getElementById('modal-key-textarea').value;
+      const meta = appState.exam.questionMeta || appState.builder.questionMeta || {};
+      const parsed = parseOfficialAnswerKeyText(raw, meta);
+
+      appState.exam.rawKeyText = raw;
+      appState.exam.parsedKeyMap = parsed;
+      appState.builder.rawKeyText = raw;
+      appState.builder.parsedKeyMap = parsed;
+
+      // Persist updated key back into IndexedDB if activePaperId exists
+      if (appState.exam.activePaperId) {
+        try {
+          const rec = await getVaultPaperById(appState.exam.activePaperId);
+          if (rec) {
+            rec.rawKeyText = raw;
+            rec.parsedKeyMap = parsed;
+            rec.updatedAt = Date.now();
+            await savePaperToVault(rec);
+            await renderVaultList();
+          }
+        } catch (err) {
+          console.warn('Could not persist updated key:', err);
+        }
+      }
+
+      closeKeyModal();
+      showToast(`Applied ${Object.keys(parsed).length} official answer keys.`, 'success');
+
+      // If currently on results screen, immediately recalculate scorecard
+      if (!document.getElementById('view-results').classList.contains('hidden')) {
+        finalizeAndShowResults();
+      }
+    }
+
+    function confirmExitExam() {
+      openConfirmModal({
+        title: 'Exit Active Exam?',
+        body: 'Your current unsaved exam progress will be discarded and you will return to the session builder.',
+        okLabel: 'Exit',
+        okClass: 'bg-neutral-900 hover:bg-neutral-800',
+        onConfirm: () => {
+          if (appState.exam.timerInterval) clearInterval(appState.exam.timerInterval);
+          document.getElementById('view-exam').classList.add('hidden');
+          document.getElementById('view-builder').classList.remove('hidden');
+        }
+      });
+    }
+
+    function confirmSubmitExam() {
+      let ans = 0;
+      let marked = 0;
+      for (const q of appState.exam.allowedQuestions) {
+        if (appState.exam.responses[q] !== null && appState.exam.responses[q] !== undefined) ans++;
+        if (appState.exam.marked[q]) marked++;
+      }
+      const unans = appState.exam.allowedQuestions.length - ans;
+
+      openConfirmModal({
+        title: 'Submit CBT Exam?',
+        body: 'Once submitted, your responses will be evaluated against the Official Answer Key with Part A (15), Part B (35), and Part C (25) caps.',
+        extraHtml: `
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2 rounded-lg bg-white border border-neutral-200"><strong class="block text-neutral-900 text-sm">${ans}</strong>Answered</div>
+            <div class="p-2 rounded-lg bg-white border border-neutral-200"><strong class="block text-neutral-900 text-sm">${unans}</strong>Unanswered</div>
+            <div class="p-2 rounded-lg bg-white border border-neutral-200"><strong class="block text-neutral-900 text-sm">${marked}</strong>Marked</div>
+          </div>`,
+        okLabel: 'Submit & Evaluate',
+        okClass: 'bg-neutral-900 hover:bg-neutral-800',
+        onConfirm: finalizeAndShowResults
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. OFFICIAL NTA SCORING ENGINE & SCORECARD RENDERER
+    // -----------------------------------------------------------------------
+    function evaluateOfficialExam() {
+      const keyMap = appState.exam.parsedKeyMap || {};
+      const keyCount = Object.keys(keyMap).length;
+      const partAttemptTracker = { A: 0, B: 0, C: 0 };
+      const partStats = {
+        A: { name: 'Part A', maxCap: 15, totalQs: 20, pos: 2.0, neg: 0.5, attempted: 0, counted: 0, ignored: 0, correct: 0, wrong: 0, drop: 0, score: 0 },
+        B: { name: 'Part B', maxCap: 35, totalQs: 40, pos: 2.0, neg: 0.5, attempted: 0, counted: 0, ignored: 0, correct: 0, wrong: 0, drop: 0, score: 0 },
+        C: { name: 'Part C', maxCap: 25, totalQs: 60, pos: 4.0, neg: 1.0, attempted: 0, counted: 0, ignored: 0, correct: 0, wrong: 0, drop: 0, score: 0 }
+      };
+
+      const rows = [];
+      let totalScore = 0;
+      let totalCorrect = 0;
+      let totalWrong = 0;
+      let totalCounted = 0;
+      let totalIgnored = 0;
+      let totalDropMarks = 0;
+      let totalDropCount = 0;
+
+      for (const qNo of appState.exam.allowedQuestions) {
+        const partKey = getPartForQuestion(qNo);
+        const cfg = PART_CONFIG[partKey];
+        const pStat = partStats[partKey];
+        const userAns = appState.exam.responses[qNo] || null;
+        const keyEntry = keyMap[qNo] || null;
+        const officialAns = keyEntry ? keyEntry.answer : null;
+        const meta = appState.exam.questionMeta[qNo] || {};
+        const spent = appState.exam.timeSpent[qNo] || 0;
+
+        let status = 'UNATTEMPTED';
+        let marks = 0;
+
+        if (officialAns === 'DROP') {
+          // Official NTA rule: Dropped questions award full marks
+          status = 'DROP';
+          marks = cfg.pos;
+          pStat.drop++;
+          pStat.score += marks;
+          totalScore += marks;
+          totalDropMarks += marks;
+          totalDropCount++;
+          if (userAns !== null) {
+            pStat.attempted++;
+          }
+        } else if (userAns !== null) {
+          pStat.attempted++;
+          partAttemptTracker[partKey]++;
+
+          if (partAttemptTracker[partKey] > cfg.maxAttempts) {
+            status = 'IGNORED';
+            marks = 0;
+            pStat.ignored++;
+            totalIgnored++;
+          } else {
+            pStat.counted++;
+            totalCounted++;
+            if (officialAns === null) {
+              status = 'PENDING_KEY';
+              marks = 0;
+            } else if (userAns === officialAns) {
+              status = 'CORRECT';
+              marks = cfg.pos;
+              pStat.correct++;
+              pStat.score += marks;
+              totalScore += marks;
+              totalCorrect++;
+            } else {
+              status = 'INCORRECT';
+              marks = -cfg.neg;
+              pStat.wrong++;
+              pStat.score += marks;
+              totalScore += marks;
+              totalWrong++;
+            }
+          }
+        }
+
+        rows.push({
+          qNo,
+          partKey,
+          questionId: meta.questionId || '—',
+          userAns,
+          officialAns,
+          status,
+          marks,
+          spent
+        });
+      }
+
+      const maxPossibleScore = appState.exam.scope === 'ALL'
+        ? 200
+        : PART_CONFIG[appState.exam.scope].maxAttempts * PART_CONFIG[appState.exam.scope].pos;
+
+      const elapsedSec = Math.max(1, appState.exam.durationSec - appState.exam.remainingSec);
+
+      return {
+        hasKeys: keyCount > 0,
+        totalScore,
+        maxPossibleScore,
+        totalCorrect,
+        totalWrong,
+        totalCounted,
+        totalIgnored,
+        totalDropMarks,
+        totalDropCount,
+        elapsedSec,
+        partStats,
+        rows
+      };
+    }
+
+    function finalizeAndShowResults() {
+      if (appState.exam.timerInterval) {
+        clearInterval(appState.exam.timerInterval);
+      }
+
+      const ev = evaluateOfficialExam();
+      appState.results.evaluation = ev;
+
+      document.getElementById('view-exam').classList.add('hidden');
+      document.getElementById('view-builder').classList.add('hidden');
+      document.getElementById('view-results').classList.remove('hidden');
+
+      document.getElementById('result-exam-title').textContent = appState.exam.title;
+
+      // Toggle missing key banner
+      const missingBanner = document.getElementById('missing-key-alert');
+      if (!ev.hasKeys) {
+        missingBanner.classList.remove('hidden');
+      } else {
+        missingBanner.classList.add('hidden');
+      }
+
+      // Populate KPI Cards
+      document.getElementById('res-total-score').textContent = ev.totalScore.toFixed(1);
+      document.getElementById('res-max-score').textContent = `/ ${ev.maxPossibleScore}`;
+      const pct = ev.maxPossibleScore > 0 ? ((ev.totalScore / ev.maxPossibleScore) * 100).toFixed(2) : '0.00';
+      document.getElementById('res-percentage').textContent = `${pct}% Overall Score`;
+
+      const gradedAttempts = ev.totalCorrect + ev.totalWrong;
+      const acc = gradedAttempts > 0 ? ((ev.totalCorrect / gradedAttempts) * 100).toFixed(1) : '0.0';
+      document.getElementById('res-accuracy').textContent = `${acc}%`;
+      document.getElementById('res-correct-wrong').textContent = `${ev.totalCorrect} Correct · ${ev.totalWrong} Incorrect`;
+
+      const maxAttemptCap = appState.exam.scope === 'ALL' ? 75 : PART_CONFIG[appState.exam.scope].maxAttempts;
+      document.getElementById('res-counted-attempts').textContent = `${ev.totalCounted} / ${maxAttemptCap}`;
+      document.getElementById('res-ignored-count').textContent = `${ev.totalIgnored} Over-Limit Ignored`;
+
+      document.getElementById('res-drop-bonus').textContent = `+${ev.totalDropMarks.toFixed(1)}`;
+      document.getElementById('res-drop-count').textContent = `${ev.totalDropCount} Dropped Questions`;
+
+      document.getElementById('res-total-time').textContent = formatDuration(ev.elapsedSec);
+      const totalAttempted = ev.totalCounted + ev.totalIgnored;
+      const avgSec = totalAttempted > 0 ? (ev.elapsedSec / totalAttempted).toFixed(1) : '--';
+      document.getElementById('res-avg-pace').textContent = `Avg ${avgSec} s / Attempt`;
+
+      // Render Part-Wise Cards
+      const partsToShow = appState.exam.scope === 'ALL' ? ['A', 'B', 'C'] : [appState.exam.scope];
+      document.getElementById('res-part-cards').innerHTML = partsToShow.map((pk) => {
+        const ps = ev.partStats[pk];
+        const partMax = ps.maxCap * ps.pos;
+        return `
+          <div class="bg-white rounded-2xl border border-neutral-200 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-semibold text-neutral-900">${ps.name}</h3>
+                <p class="text-xs text-neutral-500">Max ${ps.maxCap} of ${ps.totalQs} Qs · +${ps.pos}/-${ps.neg}</p>
+              </div>
+              <div class="text-right">
+                <span class="text-xl font-semibold font-mono-code text-neutral-900">${ps.score.toFixed(1)}</span>
+                <span class="text-xs text-neutral-400 font-medium"> / ${partMax}</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center text-[11px] pt-2 border-t border-neutral-100">
+              <div class="p-1.5 rounded-lg bg-neutral-50 border border-neutral-200/70 text-neutral-700"><strong class="block text-xs text-neutral-900">${ps.correct}</strong>Correct</div>
+              <div class="p-1.5 rounded-lg bg-neutral-50 border border-neutral-200/70 text-neutral-700"><strong class="block text-xs text-neutral-900">${ps.wrong}</strong>Wrong</div>
+              <div class="p-1.5 rounded-lg bg-neutral-50 border border-neutral-200/70 text-neutral-700"><strong class="block text-xs text-neutral-900">${ps.ignored}</strong>Ignored</div>
+              <div class="p-1.5 rounded-lg bg-neutral-50 border border-neutral-200/70 text-neutral-700"><strong class="block text-xs text-neutral-900">${ps.drop}</strong>DROP</div>
+            </div>
+          </div>`;
+      }).join('');
+
+      setAuditFilter('ALL');
+    }
+
+    function setAuditFilter(filter) {
+      appState.results.auditFilter = filter;
+      document.querySelectorAll('.audit-filter-btn').forEach((btn) => {
+        if (btn.getAttribute('data-filter') === filter) {
+          btn.className = 'audit-filter-btn px-3 py-1.5 rounded-lg font-medium bg-neutral-900 text-white';
+        } else {
+          btn.className = 'audit-filter-btn px-3 py-1.5 rounded-lg font-medium bg-neutral-100 text-neutral-700 hover:bg-neutral-200';
+        }
+      });
+      renderAuditTable();
+    }
+
+    function renderAuditTable() {
+      const ev = appState.results.evaluation;
+      if (!ev) return;
+      const filter = appState.results.auditFilter;
+      const filteredRows = ev.rows.filter((r) => filter === 'ALL' || r.status === filter);
+
+      const badgeMap = {
+        CORRECT: '<span class="px-2 py-0.5 rounded-full bg-neutral-900 text-white font-medium">Correct</span>',
+        INCORRECT: '<span class="px-2 py-0.5 rounded-full bg-white border border-neutral-400 text-neutral-800 font-medium">Incorrect</span>',
+        IGNORED: '<span class="px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-500 font-medium">Ignored (Over Cap)</span>',
+        DROP: '<span class="px-2 py-0.5 rounded-full bg-neutral-200 text-neutral-900 font-semibold">Official DROP</span>',
+        PENDING_KEY: '<span class="px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600 font-medium">Key Pending</span>',
+        UNATTEMPTED: '<span class="px-2 py-0.5 rounded-full bg-neutral-50 text-neutral-400">Unattempted</span>'
+      };
+
+      const tbody = document.getElementById('audit-table-body');
+      tbody.innerHTML = filteredRows.map((r) => {
+        const marksClass = r.marks !== 0 ? 'text-neutral-900 font-semibold' : 'text-neutral-400';
+        const marksStr = r.marks > 0 ? `+${r.marks.toFixed(1)}` : r.marks.toFixed(1);
+        return `
+          <tr class="hover:bg-neutral-50">
+            <td class="py-2.5 px-4 font-semibold text-neutral-900">Q.${r.qNo}</td>
+            <td class="py-2.5 px-4 text-neutral-600">Part ${r.partKey}</td>
+            <td class="py-2.5 px-4 font-mono-code text-neutral-500">${escapeHtml(r.questionId)}</td>
+            <td class="py-2.5 px-4 font-medium text-neutral-900">${r.userAns ? `Option ${r.userAns}` : '—'}</td>
+            <td class="py-2.5 px-4 font-medium text-neutral-900">${r.officialAns === 'DROP' ? 'DROP' : (r.officialAns ? `Option ${r.officialAns}` : '—')}</td>
+            <td class="py-2.5 px-4">${badgeMap[r.status] || r.status}</td>
+            <td class="py-2.5 px-4 font-mono-code ${marksClass}">${marksStr}</td>
+            <td class="py-2.5 px-4 font-mono-code text-neutral-500">${formatDuration(r.spent)}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function exportScorecardCsv() {
+      const ev = appState.results.evaluation;
+      if (!ev) return;
+      const lines = [
+        ['Question_No', 'Part', 'Question_ID', 'Your_Choice', 'Official_Key', 'Evaluation_Status', 'Marks_Awarded', 'Time_Spent_Sec'].join(',')
+      ];
+      for (const r of ev.rows) {
+        lines.push([
+          r.qNo,
+          r.partKey,
+          r.questionId,
+          r.userAns || '',
+          r.officialAns || '',
+          r.status,
+          r.marks.toFixed(2),
+          r.spent
+        ].join(','));
+      }
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(appState.exam.title || 'CSIR_NET_701').replace(/[^a-z0-9]+/gi, '_')}_Scorecard.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('CSV Scorecard exported.', 'success');
+    }
+
+    function retakeCurrentExam() {
+      startOfficialExam({
+        paperRecord: {
+          id: appState.exam.activePaperId,
+          title: appState.exam.title,
+          qpBuffer: appState.exam.qpBuffer,
+          questionMeta: appState.exam.questionMeta,
+          rawKeyText: appState.exam.rawKeyText,
+          parsedKeyMap: appState.exam.parsedKeyMap
+        },
+        mode: appState.exam.mode,
+        scope: appState.exam.scope,
+        durationMinutes: Math.round(appState.exam.durationSec / 60)
+      });
+    }
+
+    function returnToBuilder() {
+      document.getElementById('view-results').classList.add('hidden');
+      document.getElementById('view-exam').classList.add('hidden');
+      document.getElementById('view-builder').classList.remove('hidden');
+      renderVaultList();
+    }
+
+    // Initialize Vault on Page Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderVaultList();
+    });
+  </script>
+</body>
+</html>
