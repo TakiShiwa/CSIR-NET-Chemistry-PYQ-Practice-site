@@ -1,4 +1,4 @@
-# CSIR PYQ PREP — CSIR-UGC NET Chemical Sciences (701) CBT Simulator
+# CSIR PYQ PREP - CSIR-UGC NET Chemical Sciences CBT Simulator
 
 A minimalist, client-side Computer-Based Test (CBT) simulator and automated scorer for **CSIR-UGC NET Chemical Sciences (Subject Code 701)**. Built as a self-contained single-file web application (`CSIR PYQ PREP.html`), it parses official NTA/CSIR-HRDG Question Paper PDFs and Final Answer Key PDFs directly in the browser without requiring a backend server.
 
