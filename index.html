@@ -469,7 +469,7 @@
               <!-- Expandable Raw Answer Key Paste / Inspect Box -->
               <div class="rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 overflow-hidden">
                 <button type="button" onclick="toggleBuilderRawKey()" class="w-full px-3.5 py-2 flex items-center justify-between text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition">
-                  <span>See the Answer Key Text</span>
+                  <span>Inspect or Paste Raw Answer Key Text (Alternative)</span>
                   <span id="raw-key-toggle-text" class="text-neutral-500 dark:text-neutral-400">Show</span>
                 </button>
                 <div id="builder-raw-key-box" class="hidden px-3.5 pb-3.5 pt-2 border-t border-neutral-200 dark:border-neutral-800 space-y-2">
@@ -1237,14 +1237,19 @@
       let subjectName = '';
       let subjectCode = '';
 
-      // 1. Explicit "Subject / Subject Name / Paper / Course Name" field in official NTA/CSIR PDFs
-      const labelRegex = /(?:Subject\s*Name|Subject|Course\s*Name|Paper\s*Name)\s*[:\-]\s*(?:\[?\s*(\d{3})\s*\]?\s*[:\-]?\s*)?([^\n\r|;]{3,80})/i;
+      // 1. Explicit "Subject / Subject Name / Module Name / Paper / Course Name" field in official NTA/CSIR PDFs
+      const labelRegex = /(?:Subject\s*Name|Subject|Module\s*Name|Course\s*Name|Paper\s*Name)\s*[:\-]\s*(?:[\[\(]?\s*(\d{3})\s*[\]\)]?\s*[:\-]?\s*)?([^\n\r|;]{3,80})/i;
       const labelMatch = headerChunk.match(labelRegex);
       if (labelMatch) {
         if (labelMatch[1]) subjectCode = labelMatch[1].trim();
         let candidate = (labelMatch[2] || '').split(/\s{2,}|\t/)[0];
+        const trailingCodeMatch = candidate.match(/\s*[\-–(\[]\s*(\d{3})\s*[\)\]]?\s*$/);
+        if (trailingCodeMatch) {
+          if (!subjectCode) subjectCode = trailingCodeMatch[1].trim();
+          candidate = candidate.slice(0, trailingCodeMatch.index);
+        }
         candidate = candidate
-          .replace(/\b(?:Question\s*Paper|Answer\s*Key|Final|Provisional|Shift|Exam|Date|Time|Duration|Medium|English|Hindi|Part|Section|Subject\s*Code|Code|ID|Page|Total|Marks)\b.*$/i, '')
+          .replace(/\b(?:Question\s*Paper|Answer\s*Key|Final|Provisional|Shift|Exam|Date|Time|Duration|Medium|English|Hindi|Part|Section|Subject\s*Code|Module\s*Code|Code|ID|Page|Total|Marks)\b.*$/i, '')
           .replace(/^[\[\(\-:\s]+|[\]\)\-:\s]+$/g, '')
           .trim();
         if (candidate.length >= 3 && !/^\d+$/.test(candidate)) {
@@ -1252,9 +1257,9 @@
         }
       }
 
-      // 2. Explicit "Subject Code" field
+      // 2. Explicit "Subject Code / Module Code" field
       if (!subjectCode) {
-        const codeMatch = headerChunk.match(/Subject\s*Code\s*[:\-]\s*(\d{3})/i);
+        const codeMatch = headerChunk.match(/(?:Subject|Module)\s*Code\s*[:\-]\s*[\[\(]?\s*(\d{3})\s*[\]\)]?/i);
         if (codeMatch) subjectCode = codeMatch[1].trim();
       }
 
@@ -1828,66 +1833,88 @@
         return best;
       };
 
-      // STRATEGY A: NTA Question ID + Option 1..4 ID extraction across entire document
-      const qIdRegex = /(?:Question|Q\.?)\s*ID\s*[:\-]?\s*(\d{7,15})/gi;
-      const uniqueQuestionBlocks = [];
-      const seenQIds = new Set();
-      let qMatch;
-
-      while ((qMatch = qIdRegex.exec(fullDocText)) !== null) {
-        const qId = qMatch[1];
-        if (seenQIds.has(qId)) continue;
-        seenQIds.add(qId);
-        uniqueQuestionBlocks.push({
-          qId,
-          startIdx: qMatch.index
-        });
-        if (uniqueQuestionBlocks.length >= 120) break;
-      }
-
-      if (uniqueQuestionBlocks.length > 0) {
-        for (let i = 0; i < uniqueQuestionBlocks.length; i++) {
-          const block = uniqueQuestionBlocks[i];
-          const nextStart = i + 1 < uniqueQuestionBlocks.length
-            ? uniqueQuestionBlocks[i + 1].startIdx
-            : fullDocText.length;
-
-          const lookBehindStart = Math.max(
-            i > 0 ? uniqueQuestionBlocks[i - 1].startIdx + 40 : 0,
-            block.startIdx - 220
-          );
-          const slice = fullDocText.slice(lookBehindStart, Math.min(nextStart, block.startIdx + 4500));
-
-          const opt1 = (slice.match(/Option\s*1\s*(?:ID)?\s*[:\-]?\s*(\d{7,15})/i) || [])[1] || null;
-          const opt2 = (slice.match(/Option\s*2\s*(?:ID)?\s*[:\-]?\s*(\d{7,15})/i) || [])[1] || null;
-          const opt3 = (slice.match(/Option\s*3\s*(?:ID)?\s*[:\-]?\s*(\d{7,15})/i) || [])[1] || null;
-          const opt4 = (slice.match(/Option\s*4\s*(?:ID)?\s*[:\-]?\s*(\d{7,15})/i) || [])[1] || null;
-
-          let optionIds = [opt1, opt2, opt3, opt4];
-
-          if (!opt1 && !opt2 && !opt3 && !opt4) {
-            const optsBlock = slice.match(/Options\s*[:\-]?\s*(\d{7,15})\D+(\d{7,15})\D+(\d{7,15})\D+(\d{7,15})/i);
-            if (optsBlock) {
-              optionIds = [optsBlock[1], optsBlock[2], optsBlock[3], optsBlock[4]];
-            }
-          }
-
-          const loc = findLocationAtChar(block.startIdx);
-          const framedYRatio = Math.max(0, +(loc.yRatio - 0.07).toFixed(3));
-
-          const qNo = i + 1;
+      // STRATEGY A1: NTA Preview Question Bank (Dual) Format ("Objective Question <SrNo 1..120> <Client Question ID 5..15 digits>")
+      const objQRegex = /Objective\s+Question\s+(\d{1,3})\s+(\d{5,15})\b/gi;
+      let objMatch;
+      let objMatchedCount = 0;
+      while ((objMatch = objQRegex.exec(fullDocText)) !== null) {
+        const qNo = parseInt(objMatch[1], 10);
+        const qId = objMatch[2].trim();
+        if (qNo >= 1 && qNo <= 120 && !meta[qNo]) {
+          const loc = findLocationAtChar(objMatch.index);
           meta[qNo] = {
             qNo,
-            questionId: block.qId,
-            optionIds,
+            questionId: qId,
+            optionIds: [null, null, null, null],
             pageNum: loc.pageNum,
-            yRatio: framedYRatio
+            yRatio: Math.max(0, +(loc.yRatio - 0.04).toFixed(3))
           };
+          objMatchedCount++;
+        }
+      }
+
+      // STRATEGY A2: NTA Question ID + Option 1..4 ID extraction across entire document
+      if (objMatchedCount < 10) {
+        const qIdRegex = /(?:Client\s*)?(?:Question|Q\.?)\s*ID\s*[:\-]?\s*(\d{5,15})/gi;
+        const uniqueQuestionBlocks = [];
+        const seenQIds = new Set();
+        let qMatch;
+
+        while ((qMatch = qIdRegex.exec(fullDocText)) !== null) {
+          const qId = qMatch[1];
+          if (seenQIds.has(qId)) continue;
+          seenQIds.add(qId);
+          uniqueQuestionBlocks.push({
+            qId,
+            startIdx: qMatch.index
+          });
+          if (uniqueQuestionBlocks.length >= 120) break;
+        }
+
+        if (uniqueQuestionBlocks.length > 0) {
+          for (let i = 0; i < uniqueQuestionBlocks.length; i++) {
+            const block = uniqueQuestionBlocks[i];
+            const nextStart = i + 1 < uniqueQuestionBlocks.length
+              ? uniqueQuestionBlocks[i + 1].startIdx
+              : fullDocText.length;
+
+            const lookBehindStart = Math.max(
+              i > 0 ? uniqueQuestionBlocks[i - 1].startIdx + 40 : 0,
+              block.startIdx - 220
+            );
+            const slice = fullDocText.slice(lookBehindStart, Math.min(nextStart, block.startIdx + 4500));
+
+            const opt1 = (slice.match(/Option\s*1\s*(?:ID)?\s*[:\-]?\s*(\d{5,15})/i) || [])[1] || null;
+            const opt2 = (slice.match(/Option\s*2\s*(?:ID)?\s*[:\-]?\s*(\d{5,15})/i) || [])[1] || null;
+            const opt3 = (slice.match(/Option\s*3\s*(?:ID)?\s*[:\-]?\s*(\d{5,15})/i) || [])[1] || null;
+            const opt4 = (slice.match(/Option\s*4\s*(?:ID)?\s*[:\-]?\s*(\d{5,15})/i) || [])[1] || null;
+
+            let optionIds = [opt1, opt2, opt3, opt4];
+
+            if (!opt1 && !opt2 && !opt3 && !opt4) {
+              const optsBlock = slice.match(/Options\s*[:\-]?\s*(\d{5,15})\D+(\d{5,15})\D+(\d{5,15})\D+(\d{5,15})/i);
+              if (optsBlock) {
+                optionIds = [optsBlock[1], optsBlock[2], optsBlock[3], optsBlock[4]];
+              }
+            }
+
+            const loc = findLocationAtChar(block.startIdx);
+            const framedYRatio = Math.max(0, +(loc.yRatio - 0.07).toFixed(3));
+
+            const qNo = i + 1;
+            meta[qNo] = {
+              qNo,
+              questionId: block.qId,
+              optionIds,
+              pageNum: loc.pageNum,
+              yRatio: framedYRatio
+            };
+          }
         }
       }
 
       // STRATEGY B: Standard Numbered CSIR-HRDG Question Paper (Q.1 - Q.120)
-      if (uniqueQuestionBlocks.length < 10) {
+      if (Object.keys(meta).length < 10) {
         const qNoRegex = /(?:^|\n|\s)(?:Q\.?\s*(?:No\.?)?\s*|Question\s*(?:No\.?)?\s*)(\d{1,3})\s*[.):\-](?=\s)/gi;
         let qm;
         while ((qm = qNoRegex.exec(fullDocText)) !== null) {
@@ -2009,6 +2036,28 @@
         }
       }
 
+      const hasKnownQuestionIds = Object.keys(qIdToQNo).length > 0;
+
+      // If Answer Key PDF contains multiple subjects (e.g. ALL SUBJECTS PDF), slice to matching Subject block when identifiable
+      let textToParse = rawText;
+      const targetSubjectCode = appState.exam.subjectCode || appState.builder.subjectCode ||
+        (hasKnownQuestionIds ? Object.keys(qIdToQNo)[0].slice(0, 3) : '');
+      const subjectHeaderRegex = /Subject\s*[:\-]\s*[\[\(]?\s*(\d{3})\s*[\]\)]?/gi;
+      const subjectBlocks = [];
+      let shMatch;
+      while ((shMatch = subjectHeaderRegex.exec(rawText)) !== null) {
+        subjectBlocks.push({ code: shMatch[1], index: shMatch.index });
+      }
+      if (subjectBlocks.length > 1) {
+        const chosenIdx = targetSubjectCode
+          ? subjectBlocks.findIndex((b) => b.code === targetSubjectCode)
+          : 0;
+        const blockIdx = chosenIdx >= 0 ? chosenIdx : 0;
+        const startPos = subjectBlocks[blockIdx].index;
+        const endPos = blockIdx + 1 < subjectBlocks.length ? subjectBlocks[blockIdx + 1].index : rawText.length;
+        textToParse = rawText.slice(startPos, endPos);
+      }
+
       const resolveOptionIdForQuestion = (targetQ, optIdStr) => {
         const cleanOptId = String(optIdStr).trim();
         if (optIdToChoice[cleanOptId]) {
@@ -2059,13 +2108,13 @@
         };
       };
 
-      // PASS 1: Global NTA Question ID (7-15 digits) -> Option ID(s) / Option 1-4 / DROP
-      const ntaGlobalRegex = /\b(\d{7,15})\b\s*[:|\-\s]+\s*(DROP(?:PED)?|\d{7,15}(?:\s*[,/&]\s*\d{7,15})*|[1-4A-D](?:\s*[,/&]\s*[1-4A-D])*)(?=$|[\s|;,])/gi;
+      // PASS 1: Global NTA Question ID (5-15 digits, including 6-digit 701001..701120 and 9-11 digit IDs) -> Option ID(s) / Option 1-4 / DROP
+      const ntaGlobalRegex = /\b(\d{5,15})\b\s*[:|\-\s]+\s*(DROP(?:PED)?|\d{7,15}(?:\s*[,/&]\s*\d{7,15})*|[1-4A-D](?:\s*[,/&]\s*[1-4A-D])*)(?=$|[\s|;,])/gi;
       let ntaMatch;
       let sequentialQIdFallback = 1;
       const seenKeyQIds = new Set();
 
-      while ((ntaMatch = ntaGlobalRegex.exec(rawText)) !== null) {
+      while ((ntaMatch = ntaGlobalRegex.exec(textToParse)) !== null) {
         const qId = ntaMatch[1];
         const rhsRaw = ntaMatch[2].trim();
 
@@ -2074,9 +2123,25 @@
         seenKeyQIds.add(qId);
 
         let targetQ = qIdToQNo[qId];
-        const matchSource = targetQ ? 'Question ID' : 'Question ID (Sequential)';
-        if (!targetQ && sequentialQIdFallback <= 120) {
-          targetQ = sequentialQIdFallback++;
+        let matchSource = targetQ ? 'Question ID' : 'Question ID (Sequential)';
+
+        if (!targetQ && hasKnownQuestionIds) {
+          // Ignore Question IDs belonging to other subjects when Question Paper IDs are already mapped
+          continue;
+        }
+
+        if (!targetQ) {
+          // For 6-digit CSIR Question IDs like 701001..701120, decode question index from trailing 3 digits
+          if (qId.length === 6) {
+            const suffixQ = parseInt(qId.slice(-3), 10);
+            if (suffixQ >= 1 && suffixQ <= 120 && !keyMap[suffixQ]) {
+              targetQ = suffixQ;
+              matchSource = 'Question ID (6-Digit)';
+            }
+          }
+          if (!targetQ && sequentialQIdFallback <= 120) {
+            targetQ = sequentialQIdFallback++;
+          }
         }
         if (!targetQ || targetQ > 120) continue;
 
@@ -2101,7 +2166,7 @@
 
       // PASS 2: Multi-column Question Number (1..120) -> 1-4 / A-D / DROP
       if (Object.keys(keyMap).length < 10) {
-        const cleanedText = rawText.replace(/\bPage\s+\d+\s+(?:of\s+\d+)?/gi, ' ');
+        const cleanedText = textToParse.replace(/\bPage\s+\d+\s+(?:of\s+\d+)?/gi, ' ');
         const seqGlobalRegex = /(?:^|[\s|;,])(?:Q\.?\s*(?:No\.?)?\s*)?(\d{1,3})\s*(?:[:.\-)\]]+|\s+)\s*\(?\s*(DROP(?:PED)?|[1-4A-D](?:\s*[,/&]\s*[1-4A-D])*)\s*\)?(?=$|[\s|;,])/gi;
         let sm;
         while ((sm = seqGlobalRegex.exec(cleanedText)) !== null) {
