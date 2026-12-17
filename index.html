@@ -36,7 +36,7 @@
       font-family: 'OCR A STD', monospace;
     }
 
-    /* Pastel NTA CBT Question Palette Status Shapes (0px Square Corners) */
+    /* Minimalist Monochrome NTA CBT Question Palette Status Shapes (0px Square Corners) */
     .nta-chip {
       transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
       user-select: none;
@@ -46,35 +46,35 @@
       transform: translateY(-1px);
     }
 
-    /* Light Mode Pastel Status Squares */
+    /* Light Mode Status Squares */
     .status-not-visited {
-      background: #f4f4f5;
+      background: #fafafa;
       color: #71717a;
       border: 1px solid #e4e4e7;
       border-radius: 0px;
     }
     .status-not-answered {
-      background: #fecaca;
-      color: #7f1d1d;
-      border: 1px solid #fca5a5;
+      background: #ffffff;
+      color: #18181b;
+      border: 1.5px solid #18181b;
       border-radius: 0px;
     }
     .status-answered {
-      background: #bbf7d0;
-      color: #14532d;
-      border: 1px solid #86efac;
+      background: #18181b;
+      color: #ffffff;
+      border: 1px solid #18181b;
       border-radius: 0px;
     }
     .status-marked {
-      background: #ddd6fe;
-      color: #4c1d95;
-      border: 1px solid #c4b5fd;
+      background: #f4f4f5;
+      color: #18181b;
+      border: 1.5px dashed #52525b;
       border-radius: 0px;
     }
     .status-answered-marked {
-      background: #ddd6fe;
-      color: #4c1d95;
-      border: 1px solid #c4b5fd;
+      background: #18181b;
+      color: #ffffff;
+      border: 1px solid #18181b;
       border-radius: 0px;
       position: relative;
     }
@@ -85,57 +85,57 @@
       right: 0px;
       width: 7px;
       height: 7px;
-      background: #4ade80;
-      border-top: 1px solid #16a34a;
-      border-left: 1px solid #16a34a;
+      background: #ffffff;
+      border-top: 1.5px solid #18181b;
+      border-left: 1.5px solid #18181b;
       border-radius: 0px;
     }
     .nta-chip-active {
-      outline: 2px solid #60a5fa;
+      outline: 2px solid #18181b;
       outline-offset: 2px;
       font-weight: 700;
     }
 
-    /* Dark Mode Pastel Status Squares */
+    /* Dark Mode Status Squares */
     .dark .status-not-visited {
-      background: #27272a;
+      background: #18181b;
       color: #a1a1aa;
-      border: 1px solid #3f3f46;
+      border: 1px solid #27272a;
     }
     .dark .status-not-answered {
-      background: #451a1d;
-      color: #fecaca;
-      border: 1px solid #f87171;
+      background: #09090b;
+      color: #f4f4f5;
+      border: 1.5px solid #e4e4e7;
     }
     .dark .status-answered {
-      background: #143322;
-      color: #bbf7d0;
-      border: 1px solid #4ade80;
+      background: #f4f4f5;
+      color: #09090b;
+      border: 1px solid #f4f4f5;
     }
     .dark .status-marked {
-      background: #2e1f4d;
-      color: #ddd6fe;
-      border: 1px solid #a78bfa;
+      background: #27272a;
+      color: #f4f4f5;
+      border: 1.5px dashed #a1a1aa;
     }
     .dark .status-answered-marked {
-      background: #2e1f4d;
-      color: #ddd6fe;
-      border: 1px solid #a78bfa;
+      background: #f4f4f5;
+      color: #09090b;
+      border: 1px solid #f4f4f5;
       position: relative;
     }
     .dark .status-answered-marked::after {
-      background: #86efac;
-      border-top: 1px solid #14532d;
-      border-left: 1px solid #14532d;
+      background: #09090b;
+      border-top: 1.5px solid #f4f4f5;
+      border-left: 1.5px solid #f4f4f5;
     }
     .dark .nta-chip-active {
-      outline: 2px solid #93c5fd;
+      outline: 2px solid #ffffff;
       outline-offset: 2px;
     }
 
     /* Optional PDF Night Invert Filter */
     .pdf-inverted {
-      filter: invert(0.9) hue-rotate(180deg);
+      filter: invert(0.92) hue-rotate(180deg) contrast(1.05);
     }
 
     /* Draggable Split Pane Handle */
@@ -180,13 +180,6 @@
     .dark .resizer-handle:hover::after,
     .dark .resizer-handle.dragging::after {
       background: #09090b;
-    }
-
-    /* Scorecard Audit + PDF Viewer Alignment */
-    @media (min-width: 1024px) {
-      #results-audit-row.pdf-open {
-        min-height: 620px;
-      }
     }
 
     /* Custom Scrollbars */
@@ -318,22 +311,6 @@
 
     <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6 flex-1">
 
-      <!-- RESUME INTERRUPTED EXAM BANNER (Shown if an active exam snapshot exists) -->
-      <section id="resume-exam-banner" class="hidden bg-amber-50/90 dark:bg-amber-950/40 rounded-none border border-amber-300 dark:border-amber-700 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="space-y-0.5">
-          <div class="text-xs font-semibold text-amber-900 dark:text-amber-200 uppercase tracking-wider">Interrupted Exam Session Found</div>
-          <p id="resume-exam-details" class="text-xs text-amber-800 dark:text-amber-300"></p>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="discardInterruptedExam()" class="px-3 py-1.5 rounded-none border border-amber-300 dark:border-amber-700 bg-white dark:bg-neutral-900 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-xs font-medium text-amber-900 dark:text-amber-200 transition">
-            Discard
-          </button>
-          <button type="button" onclick="resumeInterruptedExam()" class="px-4 py-1.5 rounded-none bg-neutral-900 dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-neutral-900 text-xs font-medium transition">
-            Resume Exam
-          </button>
-        </div>
-      </section>
-
       <!-- COLLAPSIBLE CSIR-HRDG INSTRUCTION BOX (Distinct Separate Color Surface, 0px Corners) -->
       <section class="bg-slate-100/90 dark:bg-slate-900/90 rounded-none border border-slate-300 dark:border-slate-700 overflow-hidden">
         <button type="button" onclick="toggleDownloadGuide()" class="w-full px-5 py-4 bg-slate-200/55 dark:bg-slate-800/80 hover:bg-slate-200/80 dark:hover:bg-slate-800 flex items-center justify-between gap-3 text-left transition">
@@ -442,7 +419,7 @@
                   <div id="qp-upload-status" class="text-xs text-neutral-500 dark:text-neutral-400 truncate">No Question Paper PDF selected yet</div>
                 </div>
                 <label class="inline-flex items-center justify-center px-4 py-2.5 rounded-none bg-neutral-900 dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-neutral-900 text-xs font-medium cursor-pointer shrink-0 transition">
-                  <span>Attach the PDF</span>
+                  <span>Upload Question Paper PDF</span>
                   <input id="qp-pdf-input" type="file" accept="application/pdf" class="hidden" onchange="handleQuestionPdfUpload(event)" />
                 </label>
               </div>
@@ -478,7 +455,7 @@
                   <div id="ak-upload-status" class="text-xs text-neutral-500 dark:text-neutral-400 truncate">Optional before exam (can also be added before scoring)</div>
                 </div>
                 <label class="inline-flex items-center justify-center px-4 py-2.5 rounded-none bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-900 dark:text-neutral-100 border border-neutral-300 dark:border-neutral-700 text-xs font-medium cursor-pointer shrink-0 transition">
-                  <span>Attach the PDF</span>
+                  <span>Upload Answer Key PDF</span>
                   <input id="ak-pdf-input" type="file" accept="application/pdf" class="hidden" onchange="handleAnswerKeyPdfUpload(event)" />
                 </label>
               </div>
@@ -492,7 +469,7 @@
               <!-- Expandable Raw Answer Key Paste / Inspect Box -->
               <div class="rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 overflow-hidden">
                 <button type="button" onclick="toggleBuilderRawKey()" class="w-full px-3.5 py-2 flex items-center justify-between text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition">
-                  <span>See the pasted answer key</span>
+                  <span>Inspect or Paste Raw Answer Key Text (Alternative)</span>
                   <span id="raw-key-toggle-text" class="text-neutral-500 dark:text-neutral-400">Show</span>
                 </button>
                 <div id="builder-raw-key-box" class="hidden px-3.5 pb-3.5 pt-2 border-t border-neutral-200 dark:border-neutral-800 space-y-2">
@@ -705,10 +682,6 @@
           <span id="exam-timer-display" class="font-mono-code text-sm sm:text-base font-semibold text-neutral-900 dark:text-white">03:00:00</span>
         </div>
 
-        <button type="button" onclick="toggleShortcutsPopover()" class="px-2 py-1.5 rounded-none bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 border border-neutral-300 dark:border-neutral-700 text-xs font-mono-code font-semibold text-neutral-800 dark:text-neutral-100 transition" title="Keyboard Shortcuts (?)">
-          ?
-        </button>
-
         <button type="button" onclick="openKeyModal()" class="px-2.5 py-1.5 rounded-none bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 border border-neutral-300 dark:border-neutral-700 text-xs font-medium text-neutral-800 dark:text-neutral-100 transition" title="Manage Official Answer Key">
           Answer Key
         </button>
@@ -718,23 +691,6 @@
         </button>
       </div>
     </header>
-
-    <!-- KEYBOARD SHORTCUTS POPOVER (Exam Mode) -->
-    <div id="exam-shortcuts-popover" class="hidden fixed top-14 right-4 z-50 w-72 bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 shadow-lg p-4 text-xs space-y-2.5">
-      <div class="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-2">
-        <span class="font-semibold text-neutral-900 dark:text-neutral-100">Exam Keyboard Shortcuts</span>
-        <button type="button" onclick="toggleShortcutsPopover(false)" class="text-neutral-400 hover:text-neutral-900 dark:hover:text-white font-mono-code">ESC</button>
-      </div>
-      <div class="space-y-1.5 text-neutral-600 dark:text-neutral-300">
-        <div class="flex justify-between"><span>Select Option 1–4</span><kbd class="font-mono-code px-1.5 py-0.5 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700">1 – 4</kbd></div>
-        <div class="flex justify-between"><span>Save &amp; Next</span><kbd class="font-mono-code px-1.5 py-0.5 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700">N / Enter</kbd></div>
-        <div class="flex justify-between"><span>Previous / Next Q</span><kbd class="font-mono-code px-1.5 py-0.5 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700">&larr; / &rarr;</kbd></div>
-        <div class="flex justify-between"><span>Mark for Review &amp; Next</span><kbd class="font-mono-code px-1.5 py-0.5 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700">M</kbd></div>
-        <div class="flex justify-between"><span>Clear Response</span><kbd class="font-mono-code px-1.5 py-0.5 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700">C</kbd></div>
-        <div class="flex justify-between"><span>Prev / Next PDF Page</span><kbd class="font-mono-code px-1.5 py-0.5 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700">[ / ]</kbd></div>
-        <div class="flex justify-between"><span>Toggle This Help</span><kbd class="font-mono-code px-1.5 py-0.5 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700">?</kbd></div>
-      </div>
-    </div>
 
     <!-- 2. TOP FULL-WIDTH QUESTION NUMBER PALETTE STRIP (Zero Overlap Above Both Panes) -->
     <section id="top-palette-bar" class="bg-white dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800 shrink-0 z-10">
@@ -840,8 +796,8 @@
         </div>
 
         <!-- PDF.js Canvas Container -->
-        <div id="pdf-canvas-wrapper" class="flex-1 overflow-auto bg-neutral-200/60 dark:bg-neutral-950 p-3 flex justify-center items-start thin-scroll">
-          <canvas id="pdf-render-canvas" class="shadow-md bg-white rounded-none max-w-none transition-[filter] duration-150"></canvas>
+        <div id="pdf-canvas-wrapper" class="flex-1 overflow-auto bg-neutral-200/70 dark:bg-neutral-950 p-3 thin-scroll">
+          <canvas id="pdf-render-canvas" class="block mx-auto shadow-md border border-neutral-300 dark:border-neutral-700 bg-white rounded-none max-w-none"></canvas>
         </div>
 
         <!-- Native Browser PDF Iframe Fallback -->
@@ -1037,7 +993,7 @@
           </div>
 
           <!-- Top Summary KPI Cards -->
-          <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          <div id="res-kpi-grid" class="grid grid-cols-2 lg:grid-cols-5 gap-4">
             <div class="col-span-2 lg:col-span-1 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rounded-none p-5">
               <span class="text-xs font-medium text-neutral-400 dark:text-neutral-500">Final NTA Score</span>
               <div class="mt-1 flex items-baseline gap-1.5">
@@ -1077,9 +1033,8 @@
             <!-- Populated dynamically -->
           </div>
 
-          <!-- Detailed Question-by-Question Audit Table + Aligned Question PDF Viewer -->
-          <div id="results-audit-row" class="flex flex-col lg:flex-row lg:items-stretch min-w-0">
-          <section id="results-audit-section" class="bg-white dark:bg-neutral-900 rounded-none border border-neutral-200 dark:border-neutral-800 overflow-hidden min-w-0 lg:flex-1">
+          <!-- Detailed Question-by-Question Audit Table -->
+          <section class="bg-white dark:bg-neutral-900 rounded-none border border-neutral-200 dark:border-neutral-800 overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 class="text-base font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">Question-by-Question Official Audit</h2>
@@ -1090,7 +1045,6 @@
                 <button type="button" onclick="setAuditFilter('CORRECT')" class="audit-filter-btn px-3 py-1.5 rounded-none font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700" data-filter="CORRECT">Correct</button>
                 <button type="button" onclick="setAuditFilter('INCORRECT')" class="audit-filter-btn px-3 py-1.5 rounded-none font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700" data-filter="INCORRECT">Incorrect</button>
                 <button type="button" onclick="setAuditFilter('IGNORED')" class="audit-filter-btn px-3 py-1.5 rounded-none font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700" data-filter="IGNORED">Ignored</button>
-                <button type="button" onclick="setAuditFilter('MARKED')" class="audit-filter-btn px-3 py-1.5 rounded-none font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700" data-filter="MARKED">Marked</button>
                 <button type="button" onclick="setAuditFilter('DROP')" class="audit-filter-btn px-3 py-1.5 rounded-none font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700" data-filter="DROP">DROP</button>
                 <button type="button" onclick="setAuditFilter('UNATTEMPTED')" class="audit-filter-btn px-3 py-1.5 rounded-none font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700" data-filter="UNATTEMPTED">Unattempted</button>
               </div>
@@ -1117,12 +1071,14 @@
             </div>
           </section>
 
-          <!-- DRAGGABLE SPLIT RESIZER FOR AUDIT TABLE AND QUESTION PDF VIEWER -->
-          <div id="results-split-resizer" class="hidden resizer-handle shrink-0 h-full" title="Drag to resize Audit Table and Question PDF Viewer"></div>
+        </main>
+      </div>
 
-          <!-- SCORECARD QUESTION PDF SIDE PANEL (OPENS ALIGNED BESIDE AUDIT TABLE) -->
-          <aside id="results-pdf-sidepanel" class="hidden fixed inset-0 z-40 lg:relative lg:z-auto flex flex-col bg-neutral-200/80 dark:bg-neutral-950 border-l border-neutral-200 dark:border-neutral-800 shrink-0 min-h-0 min-w-[260px] overflow-hidden">
-            <div class="absolute inset-0 flex flex-col min-h-0">
+      <!-- DRAGGABLE SPLIT RESIZER FOR SCORECARD PDF SIDE PANEL -->
+      <div id="results-split-resizer" class="hidden resizer-handle shrink-0 h-full" title="Drag to resize Scorecard and PDF Side Panel"></div>
+
+      <!-- SCORECARD QUESTION PDF SIDE PANEL (OPENS ON CLICKING ANY Q.NO) -->
+      <aside id="results-pdf-sidepanel" class="hidden fixed inset-0 w-full z-40 lg:static lg:z-auto flex flex-col bg-neutral-200/80 dark:bg-neutral-950 border-l border-neutral-200 dark:border-neutral-800 shrink-0 h-full min-h-0 min-w-0 lg:min-w-[280px] overflow-hidden">
         <!-- Side Panel Top Bar with Question Context & Close Button -->
         <div class="bg-white dark:bg-neutral-900 px-3.5 py-2.5 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-2 min-w-0 flex-wrap">
@@ -1181,15 +1137,10 @@
         </div>
 
         <!-- PDF.js Canvas Container -->
-        <div id="results-pdf-canvas-wrapper" class="flex-1 overflow-auto bg-neutral-200/60 dark:bg-neutral-950 p-3 flex justify-center items-start thin-scroll">
-          <canvas id="results-pdf-render-canvas" class="shadow-md bg-white rounded-none max-w-none transition-[filter] duration-150"></canvas>
+        <div id="results-pdf-canvas-wrapper" class="flex-1 overflow-auto bg-neutral-200/70 dark:bg-neutral-950 p-3 thin-scroll">
+          <canvas id="results-pdf-render-canvas" class="block mx-auto shadow-md border border-neutral-300 dark:border-neutral-700 bg-white rounded-none max-w-none"></canvas>
         </div>
-            </div>
-          </aside>
-          </div><!-- /results-audit-row -->
-
-        </main>
-      </div>
+      </aside>
 
     </div>
   </div>
@@ -1420,9 +1371,7 @@
         renderTask: null,
         blobUrl: null,
         autoScroll: true,
-        inverted: false,
-        pageCache: new Map(),
-        prerenderHandle: null
+        inverted: false
       },
       // Scorecard PDF Side Panel state
       resultsPdf: {
@@ -1430,9 +1379,14 @@
         currentPage: 1,
         totalPages: 1,
         scale: 1.0,
+        renderedPage: null,
+        renderedScale: null,
         renderTask: null,
         activeQ: null,
-        isOpen: false
+        isOpen: false,
+        loadRequestId: 0,
+        desktopWidthPct: 46,
+        savedScrollY: 0
       },
       // Evaluation Results state
       results: {
@@ -1838,8 +1792,6 @@
     async function extractQuestionMetadataFromPdf(arrayBuffer) {
       const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer.slice(0) });
       const pdf = await loadingTask.promise;
-      appState.builder._cachedPdfDoc = pdf;
-      appState.builder._cachedPdfBuffer = arrayBuffer;
       const totalPages = pdf.numPages;
       const meta = {};
 
@@ -1847,38 +1799,27 @@
       let fullDocText = '';
       const markers = [];
 
-      const BATCH_SIZE = 6;
-      for (let startPage = 1; startPage <= totalPages; startPage += BATCH_SIZE) {
-        const endPage = Math.min(totalPages, startPage + BATCH_SIZE - 1);
-        const batchPromises = [];
-        for (let p = startPage; p <= endPage; p++) {
-          batchPromises.push(
-            pdf.getPage(p).then(async (page) => {
-              const viewport = page.getViewport({ scale: 1 });
-              const pageHeight = viewport.height || 842;
-              const textContent = await page.getTextContent();
-              return { pageNum: p, pageHeight, textContent };
-            })
-          );
-        }
-        const batchResults = await Promise.all(batchPromises);
-        for (const { pageNum, pageHeight, textContent } of batchResults) {
-          let lastY = null;
-          for (const item of textContent.items) {
-            const str = item.str || '';
-            if (!str) continue;
-            const rawY = item.transform ? item.transform[5] : pageHeight;
-            const yRatio = Math.min(0.98, Math.max(0, 1 - rawY / pageHeight));
+      for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const viewport = page.getViewport({ scale: 1 });
+        const pageHeight = viewport.height || 842;
+        const textContent = await page.getTextContent();
 
-            if (lastY !== null && Math.abs(rawY - lastY) > 4) {
-              fullDocText += '\n';
-            }
-            markers.push({ charIndex: fullDocText.length, pageNum, yRatio });
-            fullDocText += str + ' ';
-            lastY = rawY;
+        let lastY = null;
+        for (const item of textContent.items) {
+          const str = item.str || '';
+          if (!str) continue;
+          const rawY = item.transform ? item.transform[5] : pageHeight;
+          const yRatio = Math.min(0.98, Math.max(0, 1 - rawY / pageHeight));
+
+          if (lastY !== null && Math.abs(rawY - lastY) > 4) {
+            fullDocText += '\n';
           }
-          fullDocText += '\n';
+          markers.push({ charIndex: fullDocText.length, pageNum, yRatio });
+          fullDocText += str + ' ';
+          lastY = rawY;
         }
+        fullDocText += '\n';
       }
 
       const findLocationAtChar = (charIdx) => {
@@ -2573,147 +2514,10 @@
     // -----------------------------------------------------------------------
     // 6. CBT EXAM ENGINE & TOP STRIP + SIDE-BY-SIDE WORKSPACE
     // -----------------------------------------------------------------------
-    const ACTIVE_EXAM_STORAGE_KEY = 'csir_pyq_active_exam_v1';
-    let examAutoSaveTimer = null;
-    let paletteChipNodes = new Map();
-    let paletteRenderedFilter = null;
-    let paletteRenderedAllowedKey = '';
-
-    function saveActiveExamSnapshot() {
-      try {
-        if (document.getElementById('view-exam').classList.contains('hidden')) return;
-        if (!appState.exam.activePaperId) return;
-        const snap = {
-          paperId: appState.exam.activePaperId,
-          title: appState.exam.title,
-          mode: appState.exam.mode,
-          scope: appState.exam.scope,
-          currentQ: appState.exam.currentQ,
-          responses: appState.exam.responses,
-          marked: appState.exam.marked,
-          visited: appState.exam.visited,
-          timeSpent: appState.exam.timeSpent,
-          durationSec: appState.exam.durationSec,
-          remainingSec: appState.exam.remainingSec,
-          savedAt: Date.now()
-        };
-        localStorage.setItem(ACTIVE_EXAM_STORAGE_KEY, JSON.stringify(snap));
-      } catch (_) {}
-    }
-
-    function scheduleExamAutoSave() {
-      if (examAutoSaveTimer) clearTimeout(examAutoSaveTimer);
-      examAutoSaveTimer = setTimeout(() => {
-        saveActiveExamSnapshot();
-      }, 600);
-    }
-
-    function clearActiveExamSnapshot() {
-      if (examAutoSaveTimer) {
-        clearTimeout(examAutoSaveTimer);
-        examAutoSaveTimer = null;
-      }
-      try {
-        localStorage.removeItem(ACTIVE_EXAM_STORAGE_KEY);
-      } catch (_) {}
-    }
-
-    async function checkAndRenderResumeBanner() {
-      const banner = document.getElementById('resume-exam-banner');
-      if (!banner) return;
-      try {
-        const raw = localStorage.getItem(ACTIVE_EXAM_STORAGE_KEY);
-        if (!raw) {
-          banner.classList.add('hidden');
-          return;
-        }
-        const snap = JSON.parse(raw);
-        if (!snap || !snap.paperId || snap.remainingSec <= 0) {
-          clearActiveExamSnapshot();
-          banner.classList.add('hidden');
-          return;
-        }
-        const paper = await idbGet('papers', snap.paperId);
-        if (!paper) {
-          clearActiveExamSnapshot();
-          banner.classList.add('hidden');
-          return;
-        }
-        const ansCount = Object.values(snap.responses || {}).filter((v) => v !== null && v !== undefined).length;
-        document.getElementById('resume-exam-details').textContent =
-          `${snap.title || paper.title} · ${ansCount} answered · ${formatDuration(snap.remainingSec)} remaining`;
-        banner.classList.remove('hidden');
-      } catch (_) {
-        banner.classList.add('hidden');
-      }
-    }
-
-    async function resumeInterruptedExam() {
-      try {
-        const raw = localStorage.getItem(ACTIVE_EXAM_STORAGE_KEY);
-        if (!raw) return;
-        const snap = JSON.parse(raw);
-        const paper = await idbGet('papers', snap.paperId);
-        if (!paper) {
-          showToast('Saved paper not found in IndexedDB.', 'error');
-          clearActiveExamSnapshot();
-          checkAndRenderResumeBanner();
-          return;
-        }
-        startOfficialExam({
-          paperRecord: paper,
-          mode: snap.mode || 'full',
-          scope: snap.scope || 'ALL',
-          durationMinutes: Math.max(1, Math.round((snap.durationSec || 10800) / 60)),
-          resumeSnapshot: snap
-        });
-        showToast('Resumed your interrupted exam session.', 'success');
-      } catch (err) {
-        console.error(err);
-        showToast('Could not resume previous exam session.', 'error');
-      }
-    }
-
-    function discardInterruptedExam() {
-      clearActiveExamSnapshot();
-      checkAndRenderResumeBanner();
-      showToast('Discarded interrupted exam snapshot.', 'info');
-    }
-
-    function syncExamTimerFromClock() {
-      if (!appState.exam.endTimestamp || document.getElementById('view-exam').classList.contains('hidden')) return;
-      const now = Date.now();
-      const deltaSec = Math.max(0, Math.round((now - (appState.exam.lastTickAt || now)) / 1000));
-      appState.exam.lastTickAt = now;
-      const cq = appState.exam.currentQ;
-      if (deltaSec > 0) {
-        appState.exam.timeSpent[cq] = (appState.exam.timeSpent[cq] || 0) + deltaSec;
-      }
-      appState.exam.remainingSec = Math.max(0, Math.round((appState.exam.endTimestamp - now) / 1000));
-      document.getElementById('current-q-time-display').textContent = formatDuration(appState.exam.timeSpent[cq] || 0);
-      updateTimerAndPaceHUD();
-
-      if (appState.exam.remainingSec <= 0) {
-        clearInterval(appState.exam.timerInterval);
-        clearActiveExamSnapshot();
-        showToast('Time is up! Submitting your exam automatically.', 'warning');
-        finalizeAndShowResults();
-      }
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && appState.exam.timerInterval) {
-        syncExamTimerFromClock();
-      }
-    });
-
-    function startOfficialExam({ paperRecord, mode, scope = 'ALL', durationMinutes = 180, resumeSnapshot = null }) {
+    function startOfficialExam({ paperRecord, mode, scope = 'ALL', durationMinutes = 180 }) {
       if (appState.exam.timerInterval) {
         clearInterval(appState.exam.timerInterval);
       }
-      paletteChipNodes.clear();
-      paletteRenderedFilter = null;
-      paletteRenderedAllowedKey = '';
 
       const allowed = [];
       if (scope === 'ALL') {
@@ -2723,12 +2527,7 @@
         for (let q = cfg.start; q <= cfg.end; q++) allowed.push(q);
       }
 
-      const totalSec = resumeSnapshot && resumeSnapshot.durationSec ? resumeSnapshot.durationSec : durationMinutes * 60;
-      const remainingSec = resumeSnapshot && typeof resumeSnapshot.remainingSec === 'number'
-        ? Math.max(1, resumeSnapshot.remainingSec)
-        : totalSec;
-      const initialQ = resumeSnapshot && allowed.includes(resumeSnapshot.currentQ) ? resumeSnapshot.currentQ : allowed[0];
-
+      const totalSec = durationMinutes * 60;
       appState.exam = {
         activePaperId: paperRecord.id,
         activeHistoryId: null,
@@ -2742,16 +2541,14 @@
         mode,
         scope,
         allowedQuestions: allowed,
-        currentQ: initialQ,
-        responses: resumeSnapshot && resumeSnapshot.responses ? { ...resumeSnapshot.responses } : {},
-        marked: resumeSnapshot && resumeSnapshot.marked ? { ...resumeSnapshot.marked } : {},
-        visited: resumeSnapshot && resumeSnapshot.visited ? { ...resumeSnapshot.visited, [initialQ]: true } : { [initialQ]: true },
-        timeSpent: resumeSnapshot && resumeSnapshot.timeSpent ? { ...resumeSnapshot.timeSpent } : {},
+        currentQ: allowed[0],
+        responses: {},
+        marked: {},
+        visited: { [allowed[0]]: true },
+        timeSpent: {},
         durationSec: totalSec,
-        remainingSec,
+        remainingSec: totalSec,
         startedAt: Date.now(),
-        endTimestamp: Date.now() + remainingSec * 1000,
-        lastTickAt: Date.now(),
         timerInterval: null,
         paletteFilter: scope === 'ALL' ? 'ALL' : scope,
         paletteExpanded: false
@@ -2787,15 +2584,18 @@
       setPalettePartFilter(appState.exam.paletteFilter);
       renderCurrentQuestionPanel();
       updateTimerAndPaceHUD();
-      saveActiveExamSnapshot();
 
-      let autoSaveTick = 0;
       appState.exam.timerInterval = setInterval(() => {
-        syncExamTimerFromClock();
-        autoSaveTick++;
-        if (autoSaveTick >= 10) {
-          autoSaveTick = 0;
-          saveActiveExamSnapshot();
+        appState.exam.remainingSec--;
+        const cq = appState.exam.currentQ;
+        appState.exam.timeSpent[cq] = (appState.exam.timeSpent[cq] || 0) + 1;
+        document.getElementById('current-q-time-display').textContent = formatDuration(appState.exam.timeSpent[cq]);
+        updateTimerAndPaceHUD();
+
+        if (appState.exam.remainingSec <= 0) {
+          clearInterval(appState.exam.timerInterval);
+          showToast('Time is up! Submitting your exam automatically.', 'warning');
+          finalizeAndShowResults();
         }
       }, 1000);
     }
@@ -2915,54 +2715,26 @@
       document.getElementById('leg-ans-marked').textContent = ansMarkedCount;
       document.getElementById('leg-unvisited').textContent = unvisitedCount;
 
-      const updateTabBadge = (partKey, count, cap) => {
-        const el = document.getElementById(`tab-badge-${partKey}`);
-        if (!el) return;
-        el.textContent = `(${count}/${cap})`;
-        if (count >= cap) {
-          el.className = 'font-mono-code text-[11px] text-amber-600 dark:text-amber-400 font-semibold ml-0.5';
-        } else {
-          el.className = 'font-mono-code text-[11px] text-neutral-500 dark:text-neutral-400 ml-0.5';
-        }
-      };
-      updateTabBadge('A', partAttempts.A, 15);
-      updateTabBadge('B', partAttempts.B, 35);
-      updateTabBadge('C', partAttempts.C, 25);
+      document.getElementById('tab-badge-A').textContent = `(${partAttempts.A}/15)`;
+      document.getElementById('tab-badge-B').textContent = `(${partAttempts.B}/35)`;
+      document.getElementById('tab-badge-C').textContent = `(${partAttempts.C}/25)`;
 
-      const allowedKey = `${appState.exam.allowedQuestions[0] || 0}-${appState.exam.allowedQuestions.length}`;
-      const needsRebuild = paletteRenderedFilter !== filter || paletteRenderedAllowedKey !== allowedKey;
+      const questionsToRender = appState.exam.allowedQuestions.filter((q) => {
+        if (!allowedSet.has(q)) return false;
+        if (filter === 'ALL') return true;
+        return getPartForQuestion(q) === filter;
+      });
 
-      if (needsRebuild) {
-        paletteChipNodes.clear();
-        const questionsToRender = appState.exam.allowedQuestions.filter((q) => {
-          if (!allowedSet.has(q)) return false;
-          if (filter === 'ALL') return true;
-          return getPartForQuestion(q) === filter;
-        });
-        const frag = document.createDocumentFragment();
-        for (const q of questionsToRender) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.textContent = q;
-          btn.onclick = () => jumpToQuestion(q);
-          paletteChipNodes.set(q, btn);
-          frag.appendChild(btn);
-        }
-        strip.replaceChildren(frag);
-        paletteRenderedFilter = filter;
-        paletteRenderedAllowedKey = allowedKey;
-      }
-
-      for (const [q, btn] of paletteChipNodes.entries()) {
+      strip.innerHTML = questionsToRender.map((q) => {
         const statusCls = getQuestionStatusClass(q);
         const activeCls = q === appState.exam.currentQ ? 'nta-chip-active' : '';
-        const nextClass = `nta-chip w-8 h-8 shrink-0 text-xs font-bold flex items-center justify-center ${statusCls} ${activeCls}`;
-        if (btn.className !== nextClass) {
-          btn.className = nextClass;
-        }
-      }
+        return `<button type="button" onclick="jumpToQuestion(${q})"
+                        class="nta-chip w-8 h-8 shrink-0 text-xs font-bold flex items-center justify-center ${statusCls} ${activeCls}">
+                  ${q}
+                </button>`;
+      }).join('');
 
-      requestAnimationFrame(scrollActiveChipIntoView);
+      setTimeout(scrollActiveChipIntoView, 20);
     }
 
     function jumpToQuestion(qNo) {
@@ -2971,7 +2743,6 @@
       appState.exam.visited[qNo] = true;
       renderTopQuestionPalette();
       renderCurrentQuestionPanel();
-      scheduleExamAutoSave();
 
       if (appState.pdfViewer.autoScroll) {
         jumpToCurrentQuestionPage(false);
@@ -3053,7 +2824,6 @@
       appState.exam.visited[qNo] = true;
       renderTopQuestionPalette();
       renderCurrentQuestionPanel();
-      scheduleExamAutoSave();
     }
 
     function clearCurrentResponse() {
@@ -3062,7 +2832,6 @@
       appState.exam.marked[qNo] = false;
       renderTopQuestionPalette();
       renderCurrentQuestionPanel();
-      scheduleExamAutoSave();
     }
 
     function saveAndNext() {
@@ -3086,14 +2855,6 @@
       jumpToQuestion(list[nextIdx]);
     }
 
-    function toggleShortcutsPopover(forceState = null) {
-      const pop = document.getElementById('exam-shortcuts-popover');
-      if (!pop) return;
-      if (forceState === false) pop.classList.add('hidden');
-      else if (forceState === true) pop.classList.remove('hidden');
-      else pop.classList.toggle('hidden');
-    }
-
     document.addEventListener('keydown', (e) => {
       // Allow Escape key to close Scorecard PDF Side Panel when open
       if (e.key === 'Escape' && appState.resultsPdf.isOpen) {
@@ -3105,13 +2866,6 @@
       }
 
       if (document.getElementById('view-exam').classList.contains('hidden')) return;
-      if (e.key === 'Escape') {
-        const pop = document.getElementById('exam-shortcuts-popover');
-        if (pop && !pop.classList.contains('hidden')) {
-          pop.classList.add('hidden');
-          return;
-        }
-      }
       if (!document.getElementById('key-editor-modal').classList.contains('hidden')) return;
       if (!document.getElementById('confirm-modal').classList.contains('hidden')) return;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
@@ -3124,18 +2878,6 @@
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         navigateQuestion(-1);
-      } else if (e.key === 'Enter' || e.key.toLowerCase() === 'n') {
-        e.preventDefault();
-        saveAndNext();
-      } else if (e.key === '[' || e.key === 'PageUp') {
-        e.preventDefault();
-        changePdfPage(-1);
-      } else if (e.key === ']' || e.key === 'PageDown') {
-        e.preventDefault();
-        changePdfPage(1);
-      } else if (e.key === '?') {
-        e.preventDefault();
-        toggleShortcutsPopover();
       } else if (e.key.toLowerCase() === 'm') {
         markForReviewAndNext();
       } else if (e.key.toLowerCase() === 'c') {
@@ -3163,9 +2905,6 @@
       const buffer = appState.exam.qpBuffer;
       if (!buffer) return;
 
-      if (appState.pdfViewer.pageCache) {
-        appState.pdfViewer.pageCache.clear();
-      }
       if (appState.pdfViewer.blobUrl) {
         URL.revokeObjectURL(appState.pdfViewer.blobUrl);
         appState.pdfViewer.blobUrl = null;
@@ -3176,13 +2915,8 @@
       document.getElementById('pdf-native-iframe').src = appState.pdfViewer.blobUrl;
 
       try {
-        let pdfDoc;
-        if (appState.builder._cachedPdfDoc && appState.builder._cachedPdfBuffer === buffer) {
-          pdfDoc = appState.builder._cachedPdfDoc;
-        } else {
-          const loadingTask = pdfjsLib.getDocument({ data: buffer.slice(0) });
-          pdfDoc = await loadingTask.promise;
-        }
+        const loadingTask = pdfjsLib.getDocument({ data: buffer.slice(0) });
+        const pdfDoc = await loadingTask.promise;
         appState.pdfViewer.pdfDoc = pdfDoc;
         appState.pdfViewer.totalPages = pdfDoc.numPages;
         appState.pdfViewer.currentPage = 1;
@@ -3226,59 +2960,6 @@
       }
     }
 
-    function cacheRenderedPdfCanvas(cacheKey, sourceCanvas, viewportWidth, viewportHeight) {
-      const cache = appState.pdfViewer.pageCache;
-      if (!cache) return;
-      if (cache.has(cacheKey)) cache.delete(cacheKey);
-      while (cache.size >= 8) {
-        const oldestKey = cache.keys().next().value;
-        cache.delete(oldestKey);
-      }
-      const offscreen = document.createElement('canvas');
-      offscreen.width = sourceCanvas.width;
-      offscreen.height = sourceCanvas.height;
-      const offCtx = offscreen.getContext('2d');
-      offCtx.drawImage(sourceCanvas, 0, 0);
-      cache.set(cacheKey, { canvas: offscreen, width: viewportWidth, height: viewportHeight });
-    }
-
-    function scheduleAdjacentPdfPrerender(centerPage, scale) {
-      const pdfDoc = appState.pdfViewer.pdfDoc;
-      if (!pdfDoc) return;
-      if (appState.pdfViewer.prerenderHandle) {
-        if (typeof cancelIdleCallback === 'function') cancelIdleCallback(appState.pdfViewer.prerenderHandle);
-        else clearTimeout(appState.pdfViewer.prerenderHandle);
-      }
-      const runPrerender = async () => {
-        if (appState.pdfViewer.pdfDoc !== pdfDoc || appState.pdfViewer.scale !== scale) return;
-        const candidates = [centerPage + 1, centerPage - 1].filter((p) => p >= 1 && p <= pdfDoc.numPages);
-        const dpr = window.devicePixelRatio || 1;
-        for (const p of candidates) {
-          const key = `${p}@${scale.toFixed(2)}`;
-          if (appState.pdfViewer.pageCache.has(key)) continue;
-          try {
-            const page = await pdfDoc.getPage(p);
-            if (appState.pdfViewer.pdfDoc !== pdfDoc || appState.pdfViewer.scale !== scale) return;
-            const viewport = page.getViewport({ scale });
-            const offscreen = document.createElement('canvas');
-            offscreen.width = Math.floor(viewport.width * dpr);
-            offscreen.height = Math.floor(viewport.height * dpr);
-            const offCtx = offscreen.getContext('2d');
-            offCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            await page.render({ canvasContext: offCtx, viewport }).promise;
-            cacheRenderedPdfCanvas(key, offscreen, Math.floor(viewport.width), Math.floor(viewport.height));
-          } catch (_) {
-            // Ignore background pre-render errors
-          }
-        }
-      };
-      if (typeof requestIdleCallback === 'function') {
-        appState.pdfViewer.prerenderHandle = requestIdleCallback(() => runPrerender(), { timeout: 600 });
-      } else {
-        appState.pdfViewer.prerenderHandle = setTimeout(() => runPrerender(), 120);
-      }
-    }
-
     async function renderPdfPage(pageNum, scrollToYRatio = null) {
       const pdfDoc = appState.pdfViewer.pdfDoc;
       if (!pdfDoc) return;
@@ -3287,36 +2968,12 @@
       document.getElementById('pdf-page-input').value = clamped;
       document.getElementById('pdf-zoom-label').textContent = `${Math.round(appState.pdfViewer.scale * 100)}%`;
 
-      const scale = appState.pdfViewer.scale;
-      const cacheKey = `${clamped}@${scale.toFixed(2)}`;
-      const cached = appState.pdfViewer.pageCache ? appState.pdfViewer.pageCache.get(cacheKey) : null;
-      if (cached) {
-        appState.pdfViewer.pageCache.delete(cacheKey);
-        appState.pdfViewer.pageCache.set(cacheKey, cached);
-        const canvas = document.getElementById('pdf-render-canvas');
-        const ctx = canvas.getContext('2d');
-        canvas.width = cached.canvas.width;
-        canvas.height = cached.canvas.height;
-        canvas.style.width = `${cached.width}px`;
-        canvas.style.height = `${cached.height}px`;
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.drawImage(cached.canvas, 0, 0);
-
-        if (scrollToYRatio !== null) {
-          const wrapper = document.getElementById('pdf-canvas-wrapper');
-          const targetTop = Math.max(0, Math.floor(cached.height * scrollToYRatio) - 24);
-          wrapper.scrollTo({ top: targetTop, behavior: 'smooth' });
-        }
-        scheduleAdjacentPdfPrerender(clamped, scale);
-        return;
-      }
-
       try {
         if (appState.pdfViewer.renderTask) {
           appState.pdfViewer.renderTask.cancel();
         }
         const page = await pdfDoc.getPage(clamped);
-        const viewport = page.getViewport({ scale });
+        const viewport = page.getViewport({ scale: appState.pdfViewer.scale });
         const canvas = document.getElementById('pdf-render-canvas');
         const ctx = canvas.getContext('2d');
         const dpr = window.devicePixelRatio || 1;
@@ -3326,12 +2983,13 @@
         canvas.style.width = `${Math.floor(viewport.width)}px`;
         canvas.style.height = `${Math.floor(viewport.height)}px`;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        // Ensure solid white backing before drawing so Invert PDF stays crisp
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, viewport.width, viewport.height);
 
         const renderTask = page.render({ canvasContext: ctx, viewport });
         appState.pdfViewer.renderTask = renderTask;
         await renderTask.promise;
-
-        cacheRenderedPdfCanvas(cacheKey, canvas, Math.floor(viewport.width), Math.floor(viewport.height));
 
         if (scrollToYRatio !== null) {
           const wrapper = document.getElementById('pdf-canvas-wrapper');
@@ -3339,7 +2997,6 @@
           const targetTop = Math.max(0, Math.floor(canvasHeight * scrollToYRatio) - 24);
           wrapper.scrollTo({ top: targetTop, behavior: 'smooth' });
         }
-        scheduleAdjacentPdfPrerender(clamped, scale);
       } catch (err) {
         if (err && err.name !== 'RenderingCancelledException') {
           console.error('PDF render error:', err);
@@ -3687,8 +3344,7 @@
           displayKey,
           status,
           marks,
-          spent,
-          isMarked: !!appState.exam.marked[qNo]
+          spent
         });
       }
 
@@ -3808,17 +3464,12 @@
       document.getElementById('res-part-cards').innerHTML = partsToShow.map((pk) => {
         const ps = ev.partStats[pk];
         const partMax = ps.maxCap * ps.pos;
-        const partGraded = ps.correct + ps.wrong;
-        const partAcc = partGraded > 0 ? `${((ps.correct / partGraded) * 100).toFixed(0)}%` : '--';
-        const partRows = ev.rows.filter((r) => r.partKey === pk && r.userAns !== null && r.userAns !== undefined);
-        const partTimeSum = partRows.reduce((acc, r) => acc + (r.spent || 0), 0);
-        const partAvgTime = partRows.length > 0 ? `${(partTimeSum / partRows.length).toFixed(0)}s/Q` : '--';
         return `
           <div class="bg-white dark:bg-neutral-900 rounded-none border border-neutral-200 dark:border-neutral-800 p-5 space-y-3">
             <div class="flex items-center justify-between">
               <div>
                 <h3 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">${ps.name}</h3>
-                <p class="text-xs text-neutral-500 dark:text-neutral-400">Max ${ps.maxCap} of ${ps.totalQs} Qs · +${ps.pos}/-${ps.neg} · Acc ${partAcc} · ${partAvgTime}</p>
+                <p class="text-xs text-neutral-500 dark:text-neutral-400">Max ${ps.maxCap} of ${ps.totalQs} Qs · +${ps.pos}/-${ps.neg}</p>
               </div>
               <div class="text-right">
                 <span class="text-xl font-semibold font-mono-code text-neutral-900 dark:text-white">${ps.score.toFixed(1)}</span>
@@ -3840,9 +3491,7 @@
     async function finalizeAndShowResults() {
       if (appState.exam.timerInterval) {
         clearInterval(appState.exam.timerInterval);
-        appState.exam.timerInterval = null;
       }
-      clearActiveExamSnapshot();
       closeResultsPdfSidepanel();
       appState.results.auditFilter = 'ALL';
       await renderScorecardView(true);
@@ -3864,11 +3513,7 @@
       const ev = appState.results.evaluation;
       if (!ev) return;
       const filter = appState.results.auditFilter;
-      const filteredRows = ev.rows.filter((r) => {
-        if (filter === 'ALL') return true;
-        if (filter === 'MARKED') return !!(r.isMarked || appState.exam.marked[r.qNo]);
-        return r.status === filter;
-      });
+      const filteredRows = ev.rows.filter((r) => filter === 'ALL' || r.status === filter);
 
       const badgeMap = {
         CORRECT: '<span class="px-2 py-0.5 rounded-none bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-medium">Correct</span>',
@@ -3933,6 +3578,15 @@
         return;
       }
 
+      const statusBadgeMap = {
+        CORRECT: '<span class="px-2 py-0.5 rounded-none bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-medium">Correct</span>',
+        INCORRECT: '<span class="px-2 py-0.5 rounded-none bg-white dark:bg-neutral-900 border border-neutral-400 dark:border-neutral-600 text-neutral-800 dark:text-neutral-200 font-medium">Incorrect</span>',
+        IGNORED: '<span class="px-2 py-0.5 rounded-none bg-neutral-200 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 font-medium">Ignored</span>',
+        DROP: '<span class="px-2 py-0.5 rounded-none bg-neutral-200 dark:bg-neutral-700 text-neutral-900 dark:text-white font-semibold">Official DROP</span>',
+        PENDING_KEY: '<span class="px-2 py-0.5 rounded-none bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 font-medium">Key Pending</span>',
+        UNATTEMPTED: '<span class="px-2 py-0.5 rounded-none bg-neutral-100 dark:bg-neutral-900 text-neutral-500 dark:text-neutral-400">Unattempted</span>'
+      };
+
       const userChoiceText = row.userAns ? `Option ${row.userAns}` : 'Unattempted';
       const marksStr = row.marks > 0 ? `+${row.marks.toFixed(1)}` : row.marks.toFixed(1);
       metaBar.innerHTML = `
@@ -3940,9 +3594,21 @@
           <span>Your Choice: <strong class="font-semibold text-neutral-900 dark:text-white">${userChoiceText}</strong></span>
           <span>Official Key: <strong class="font-semibold text-neutral-900 dark:text-white">${escapeHtml(row.displayKey)}</strong></span>
         </div>
-        <div class="font-mono-code font-semibold text-neutral-900 dark:text-white">
-          ${row.status} (${marksStr})
+        <div class="flex items-center gap-2 font-mono-code text-[11px] font-semibold text-neutral-900 dark:text-white">
+          ${statusBadgeMap[row.status] || escapeHtml(row.status)}
+          <span>(${marksStr})</span>
         </div>`;
+    }
+
+    function applyResultsSidepanelWidthMode() {
+      const sidepanel = document.getElementById('results-pdf-sidepanel');
+      if (!sidepanel || !appState.resultsPdf.isOpen) return;
+      if (window.innerWidth >= 1024) {
+        sidepanel.style.width = `${appState.resultsPdf.desktopWidthPct}%`;
+      } else {
+        // Clear inline desktop width so fixed inset-0 occupies full mobile/tablet screen
+        sidepanel.style.width = '';
+      }
     }
 
     async function openQuestionInResultsPdf(qNo) {
@@ -3960,23 +3626,27 @@
         return;
       }
 
+      const reqId = ++appState.resultsPdf.loadRequestId;
       const resultsView = document.getElementById('view-results');
-      const auditRow = document.getElementById('results-audit-row');
+      const workspace = document.getElementById('results-workspace');
+      const mainPane = document.getElementById('results-main-pane');
+      const kpiGrid = document.getElementById('res-kpi-grid');
       const resizer = document.getElementById('results-split-resizer');
       const sidepanel = document.getElementById('results-pdf-sidepanel');
+      const wasClosed = !appState.resultsPdf.isOpen;
 
-      if (!appState.resultsPdf.isOpen) {
+      if (wasClosed) {
+        appState.resultsPdf.savedScrollY = window.scrollY || 0;
         appState.resultsPdf.isOpen = true;
-        resultsView.classList.remove('h-screen', 'overflow-hidden');
-        auditRow.classList.add('pdf-open');
+        resultsView.classList.remove('flex-1');
+        resultsView.classList.add('h-[100dvh]', 'max-h-[100dvh]', 'overflow-hidden');
+        workspace.className = 'flex-1 flex flex-row flex-nowrap items-stretch overflow-hidden relative min-h-0 w-full';
+        mainPane.className = 'flex-1 h-full min-h-0 overflow-y-auto thin-scroll min-w-0 lg:min-w-[280px]';
+        if (kpiGrid) kpiGrid.className = 'grid grid-cols-2 xl:grid-cols-3 gap-4';
+        resizer.className = 'hidden lg:flex resizer-handle shrink-0 h-full';
         sidepanel.classList.remove('hidden');
-        if (window.innerWidth >= 1024) {
-          resizer.classList.remove('hidden');
-          sidepanel.style.width = '46%';
-        } else {
-          resizer.classList.add('hidden');
-          sidepanel.style.width = '';
-        }
+        applyResultsSidepanelWidthMode();
+        window.scrollTo(0, 0);
       }
 
       appState.resultsPdf.activeQ = qNo;
@@ -3984,18 +3654,41 @@
       renderAuditTable();
       syncPdfInvertVisuals();
 
+      // Let layout settle before measuring container width and scrolling active row into view
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      if (reqId !== appState.resultsPdf.loadRequestId) return;
+
+      if (wasClosed) {
+        const activeRowBtn = document.querySelector(`#audit-table-body button[onclick="openQuestionInResultsPdf(${qNo})"]`);
+        if (activeRowBtn) {
+          activeRowBtn.scrollIntoView({ behavior: 'auto', block: 'center' });
+        }
+      }
+
+      const meta = appState.exam.questionMeta[qNo] || { pageNum: 1, yRatio: 0 };
+      const targetPage = meta.pageNum || 1;
+      const yRatio = typeof meta.yRatio === 'number' ? meta.yRatio : 0;
+
       if (!appState.resultsPdf.pdfDoc) {
         try {
           const loadingTask = pdfjsLib.getDocument({ data: buffer.slice(0) });
           const pdfDoc = await loadingTask.promise;
+          if (reqId !== appState.resultsPdf.loadRequestId) {
+            try { pdfDoc.destroy(); } catch (_) {}
+            return;
+          }
           appState.resultsPdf.pdfDoc = pdfDoc;
           appState.resultsPdf.totalPages = pdfDoc.numPages;
+          appState.resultsPdf.renderedPage = null;
+          appState.resultsPdf.renderedScale = null;
           document.getElementById('results-pdf-total-pages').textContent = pdfDoc.numPages;
           document.getElementById('results-pdf-page-input').max = pdfDoc.numPages;
 
-          // Compute initial fit scale
-          const firstPage = await pdfDoc.getPage(1);
-          const unscaled = firstPage.getViewport({ scale: 1 });
+          // Compute initial fit scale using the target question's page dimensions
+          const clampedTarget = Math.min(pdfDoc.numPages, Math.max(1, targetPage));
+          const initialPage = await pdfDoc.getPage(clampedTarget);
+          if (reqId !== appState.resultsPdf.loadRequestId) return;
+          const unscaled = initialPage.getViewport({ scale: 1 });
           const wrapWidth = document.getElementById('results-pdf-canvas-wrapper').clientWidth - 28;
           if (wrapWidth > 100) {
             appState.resultsPdf.scale = +(wrapWidth / unscaled.width).toFixed(2);
@@ -4007,38 +3700,55 @@
         }
       }
 
-      const meta = appState.exam.questionMeta[qNo] || { pageNum: 1, yRatio: 0 };
-      const targetPage = meta.pageNum || 1;
-      const yRatio = typeof meta.yRatio === 'number' ? meta.yRatio : 0;
       await renderResultsPdfPage(targetPage, yRatio);
     }
 
     function closeResultsPdfSidepanel() {
+      appState.resultsPdf.loadRequestId++;
+      if (appState.resultsPdf.renderTask) {
+        try { appState.resultsPdf.renderTask.cancel(); } catch (_) {}
+        appState.resultsPdf.renderTask = null;
+      }
+      if (appState.resultsPdf.pdfDoc) {
+        try { appState.resultsPdf.pdfDoc.destroy(); } catch (_) {}
+        appState.resultsPdf.pdfDoc = null;
+      }
+
+      const wasOpen = appState.resultsPdf.isOpen;
+      const restoreY = appState.resultsPdf.savedScrollY || 0;
+
       appState.resultsPdf.isOpen = false;
       appState.resultsPdf.activeQ = null;
-      appState.resultsPdf.pdfDoc = null;
+      appState.resultsPdf.renderedPage = null;
+      appState.resultsPdf.renderedScale = null;
 
       const resultsView = document.getElementById('view-results');
       const workspace = document.getElementById('results-workspace');
       const mainPane = document.getElementById('results-main-pane');
-      const auditRow = document.getElementById('results-audit-row');
+      const kpiGrid = document.getElementById('res-kpi-grid');
       const resizer = document.getElementById('results-split-resizer');
       const sidepanel = document.getElementById('results-pdf-sidepanel');
 
-      if (resultsView) resultsView.classList.remove('h-screen', 'overflow-hidden');
+      if (resultsView) {
+        resultsView.classList.remove('h-[100dvh]', 'max-h-[100dvh]', 'overflow-hidden');
+        resultsView.classList.add('flex-1');
+      }
       if (workspace) workspace.className = 'flex-1 flex flex-col';
       if (mainPane) mainPane.className = 'flex-1 min-w-0';
-      if (auditRow) auditRow.classList.remove('pdf-open');
-      if (resizer) resizer.classList.add('hidden');
+      if (kpiGrid) kpiGrid.className = 'grid grid-cols-2 lg:grid-cols-5 gap-4';
+      if (resizer) resizer.className = 'hidden resizer-handle shrink-0 h-full';
       if (sidepanel) {
         sidepanel.classList.add('hidden');
         sidepanel.style.width = '';
       }
 
       renderAuditTable();
+      if (wasOpen) {
+        requestAnimationFrame(() => window.scrollTo(0, restoreY));
+      }
     }
 
-    async function renderResultsPdfPage(pageNum, scrollToYRatio = null) {
+    async function renderResultsPdfPage(pageNum, scrollToYRatio = null, forceRerender = false) {
       const pdfDoc = appState.resultsPdf.pdfDoc;
       if (!pdfDoc) return;
       const clamped = Math.min(pdfDoc.numPages, Math.max(1, pageNum));
@@ -4046,13 +3756,28 @@
       document.getElementById('results-pdf-page-input').value = clamped;
       document.getElementById('results-pdf-zoom-label').textContent = `${Math.round(appState.resultsPdf.scale * 100)}%`;
 
+      const wrapper = document.getElementById('results-pdf-canvas-wrapper');
+      const canvas = document.getElementById('results-pdf-render-canvas');
+
+      // Fast path: if already rendered at the same page & zoom, scroll smoothly without redrawing
+      if (!forceRerender &&
+          appState.resultsPdf.renderedPage === clamped &&
+          appState.resultsPdf.renderedScale === appState.resultsPdf.scale) {
+        if (scrollToYRatio !== null && wrapper && canvas) {
+          const canvasHeight = canvas.offsetHeight || parseFloat(canvas.style.height) || 0;
+          const targetTop = Math.max(0, Math.floor(canvasHeight * scrollToYRatio) - 24);
+          wrapper.scrollTo({ top: targetTop, behavior: 'smooth' });
+        }
+        return;
+      }
+
       try {
         if (appState.resultsPdf.renderTask) {
           appState.resultsPdf.renderTask.cancel();
         }
+        const renderScale = appState.resultsPdf.scale;
         const page = await pdfDoc.getPage(clamped);
-        const viewport = page.getViewport({ scale: appState.resultsPdf.scale });
-        const canvas = document.getElementById('results-pdf-render-canvas');
+        const viewport = page.getViewport({ scale: renderScale });
         const ctx = canvas.getContext('2d');
         const dpr = window.devicePixelRatio || 1;
 
@@ -4061,13 +3786,18 @@
         canvas.style.width = `${Math.floor(viewport.width)}px`;
         canvas.style.height = `${Math.floor(viewport.height)}px`;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        // Paint opaque white backing so Invert PDF and transparent PDF pages stay clean
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, viewport.width, viewport.height);
 
         const renderTask = page.render({ canvasContext: ctx, viewport });
         appState.resultsPdf.renderTask = renderTask;
         await renderTask.promise;
 
-        if (scrollToYRatio !== null) {
-          const wrapper = document.getElementById('results-pdf-canvas-wrapper');
+        appState.resultsPdf.renderedPage = clamped;
+        appState.resultsPdf.renderedScale = renderScale;
+
+        if (scrollToYRatio !== null && wrapper) {
           const canvasHeight = Math.floor(viewport.height);
           const targetTop = Math.max(0, Math.floor(canvasHeight * scrollToYRatio) - 24);
           wrapper.scrollTo({ top: targetTop, behavior: 'smooth' });
@@ -4090,19 +3820,22 @@
 
     function adjustResultsPdfZoom(delta) {
       appState.resultsPdf.scale = Math.min(2.6, Math.max(0.5, +(appState.resultsPdf.scale + delta).toFixed(2)));
-      renderResultsPdfPage(appState.resultsPdf.currentPage);
+      renderResultsPdfPage(appState.resultsPdf.currentPage, null, true);
     }
 
     async function fitResultsPdfWidth() {
       const pdfDoc = appState.resultsPdf.pdfDoc;
       if (!pdfDoc) return;
+      const wrapper = document.getElementById('results-pdf-canvas-wrapper');
+      if (!wrapper) return;
       const page = await pdfDoc.getPage(appState.resultsPdf.currentPage);
       const unscaledViewport = page.getViewport({ scale: 1 });
-      const containerWidth = document.getElementById('results-pdf-canvas-wrapper').clientWidth - 28;
+      const containerWidth = wrapper.clientWidth - 28;
       if (containerWidth > 100) {
-        appState.resultsPdf.scale = +(containerWidth / unscaledViewport.width).toFixed(2);
+        const nextScale = +(containerWidth / unscaledViewport.width).toFixed(2);
+        appState.resultsPdf.scale = nextScale;
+        renderResultsPdfPage(appState.resultsPdf.currentPage, null, nextScale !== appState.resultsPdf.renderedScale);
       }
-      renderResultsPdfPage(appState.resultsPdf.currentPage);
     }
 
     function stepResultsPdfQuestion(step) {
@@ -4114,27 +3847,29 @@
       openQuestionInResultsPdf(list[nextIdx]);
     }
 
-    // Initialize Draggable Resizer for Audit Table + Question PDF Viewer (Mouse + Touch)
+    // Initialize Draggable Resizer & Responsive Resize Sync for Scorecard PDF Side Panel
     (function initResultsSplitResizer() {
       const resizer = document.getElementById('results-split-resizer');
-      const auditRow = document.getElementById('results-audit-row');
+      const workspace = document.getElementById('results-workspace');
       const sidepanel = document.getElementById('results-pdf-sidepanel');
       let isDragging = false;
-      let lastDesktopWidth = '46%';
+      let resizeTimer = null;
 
       const onMove = (clientX) => {
-        if (!isDragging) return;
-        const rect = auditRow.getBoundingClientRect();
+        if (!isDragging || window.innerWidth < 1024) return;
+        const rect = workspace.getBoundingClientRect();
         const rightWidthPx = rect.right - clientX;
         const pct = Math.min(72, Math.max(25, (rightWidthPx / rect.width) * 100));
-        lastDesktopWidth = `${pct.toFixed(2)}%`;
-        sidepanel.style.width = lastDesktopWidth;
+        appState.resultsPdf.desktopWidthPct = +pct.toFixed(2);
+        sidepanel.style.width = `${appState.resultsPdf.desktopWidthPct}%`;
       };
 
       const stopDrag = () => {
         if (!isDragging) return;
         isDragging = false;
         resizer.classList.remove('dragging');
+        document.body.style.userSelect = '';
+        document.body.style.cursor = '';
         if (appState.resultsPdf.pdfDoc) {
           fitResultsPdfWidth();
         }
@@ -4144,6 +3879,8 @@
         e.preventDefault();
         isDragging = true;
         resizer.classList.add('dragging');
+        document.body.style.userSelect = 'none';
+        document.body.style.cursor = 'col-resize';
       });
       window.addEventListener('mousemove', (e) => onMove(e.clientX));
       window.addEventListener('mouseup', stopDrag);
@@ -4157,17 +3894,15 @@
       }, { passive: true });
       window.addEventListener('touchend', stopDrag);
 
-      // Keep the PDF viewer docked beside the audit table across breakpoint changes
       window.addEventListener('resize', () => {
         if (!appState.resultsPdf.isOpen) return;
-        if (window.innerWidth >= 1024) {
-          auditRow.classList.add('pdf-open');
-          resizer.classList.remove('hidden');
-          if (!sidepanel.style.width) sidepanel.style.width = lastDesktopWidth;
-        } else {
-          resizer.classList.add('hidden');
-          sidepanel.style.width = '';
-        }
+        applyResultsSidepanelWidthMode();
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (appState.resultsPdf.isOpen && appState.resultsPdf.pdfDoc) {
+            fitResultsPdfWidth();
+          }
+        }, 120);
       });
     })();
 
@@ -4237,7 +3972,6 @@
       applyDynamicSubjectBranding(appState.builder.subjectName, appState.builder.subjectCode);
       renderVaultList();
       renderHistoryList();
-      checkAndRenderResumeBanner();
     }
 
     // Initialize Vault, Exam History and Theme Label on Page Load
@@ -4245,7 +3979,6 @@
       syncThemeButtons();
       renderVaultList();
       renderHistoryList();
-      checkAndRenderResumeBanner();
     });
   </script>
 </body>
