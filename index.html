@@ -182,6 +182,13 @@
       background: #09090b;
     }
 
+    /* Scorecard Audit + PDF Viewer Alignment */
+    @media (min-width: 1024px) {
+      #results-audit-row.pdf-open {
+        min-height: 620px;
+      }
+    }
+
     /* Custom Scrollbars */
     .thin-scroll::-webkit-scrollbar {
       width: 5px;
@@ -1070,8 +1077,9 @@
             <!-- Populated dynamically -->
           </div>
 
-          <!-- Detailed Question-by-Question Audit Table -->
-          <section class="bg-white dark:bg-neutral-900 rounded-none border border-neutral-200 dark:border-neutral-800 overflow-hidden">
+          <!-- Detailed Question-by-Question Audit Table + Aligned Question PDF Viewer -->
+          <div id="results-audit-row" class="flex flex-col lg:flex-row lg:items-stretch min-w-0">
+          <section id="results-audit-section" class="bg-white dark:bg-neutral-900 rounded-none border border-neutral-200 dark:border-neutral-800 overflow-hidden min-w-0 lg:flex-1">
             <div class="p-4 sm:p-5 border-b border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 class="text-base font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">Question-by-Question Official Audit</h2>
@@ -1109,14 +1117,12 @@
             </div>
           </section>
 
-        </main>
-      </div>
+          <!-- DRAGGABLE SPLIT RESIZER FOR AUDIT TABLE AND QUESTION PDF VIEWER -->
+          <div id="results-split-resizer" class="hidden resizer-handle shrink-0 h-full" title="Drag to resize Audit Table and Question PDF Viewer"></div>
 
-      <!-- DRAGGABLE SPLIT RESIZER FOR SCORECARD PDF SIDE PANEL -->
-      <div id="results-split-resizer" class="hidden resizer-handle shrink-0 h-full" title="Drag to resize Scorecard and PDF Side Panel"></div>
-
-      <!-- SCORECARD QUESTION PDF SIDE PANEL (OPENS ON CLICKING ANY Q.NO) -->
-      <aside id="results-pdf-sidepanel" class="hidden fixed inset-0 z-40 lg:static lg:z-auto flex flex-col bg-neutral-200/80 dark:bg-neutral-950 border-l border-neutral-200 dark:border-neutral-800 shrink-0 h-full min-h-0 min-w-[260px] overflow-hidden" style="width: 46%;">
+          <!-- SCORECARD QUESTION PDF SIDE PANEL (OPENS ALIGNED BESIDE AUDIT TABLE) -->
+          <aside id="results-pdf-sidepanel" class="hidden fixed inset-0 z-40 lg:relative lg:z-auto flex flex-col bg-neutral-200/80 dark:bg-neutral-950 border-l border-neutral-200 dark:border-neutral-800 shrink-0 min-h-0 min-w-[260px] overflow-hidden">
+            <div class="absolute inset-0 flex flex-col min-h-0">
         <!-- Side Panel Top Bar with Question Context & Close Button -->
         <div class="bg-white dark:bg-neutral-900 px-3.5 py-2.5 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-2 min-w-0 flex-wrap">
@@ -1178,7 +1184,12 @@
         <div id="results-pdf-canvas-wrapper" class="flex-1 overflow-auto bg-neutral-200/60 dark:bg-neutral-950 p-3 flex justify-center items-start thin-scroll">
           <canvas id="results-pdf-render-canvas" class="shadow-md bg-white rounded-none max-w-none transition-[filter] duration-150"></canvas>
         </div>
-      </aside>
+            </div>
+          </aside>
+          </div><!-- /results-audit-row -->
+
+        </main>
+      </div>
 
     </div>
   </div>
@@ -3950,20 +3961,21 @@
       }
 
       const resultsView = document.getElementById('view-results');
-      const workspace = document.getElementById('results-workspace');
-      const mainPane = document.getElementById('results-main-pane');
+      const auditRow = document.getElementById('results-audit-row');
       const resizer = document.getElementById('results-split-resizer');
       const sidepanel = document.getElementById('results-pdf-sidepanel');
 
       if (!appState.resultsPdf.isOpen) {
         appState.resultsPdf.isOpen = true;
-        resultsView.classList.add('h-screen', 'overflow-hidden');
-        workspace.className = 'flex-1 flex flex-row flex-nowrap items-stretch overflow-hidden relative min-h-0 w-full';
-        mainPane.className = 'flex-1 h-full min-h-0 overflow-y-auto thin-scroll min-w-[260px]';
-        resizer.classList.remove('hidden');
+        resultsView.classList.remove('h-screen', 'overflow-hidden');
+        auditRow.classList.add('pdf-open');
         sidepanel.classList.remove('hidden');
         if (window.innerWidth >= 1024) {
+          resizer.classList.remove('hidden');
           sidepanel.style.width = '46%';
+        } else {
+          resizer.classList.add('hidden');
+          sidepanel.style.width = '';
         }
       }
 
@@ -4009,14 +4021,19 @@
       const resultsView = document.getElementById('view-results');
       const workspace = document.getElementById('results-workspace');
       const mainPane = document.getElementById('results-main-pane');
+      const auditRow = document.getElementById('results-audit-row');
       const resizer = document.getElementById('results-split-resizer');
       const sidepanel = document.getElementById('results-pdf-sidepanel');
 
       if (resultsView) resultsView.classList.remove('h-screen', 'overflow-hidden');
       if (workspace) workspace.className = 'flex-1 flex flex-col';
       if (mainPane) mainPane.className = 'flex-1 min-w-0';
+      if (auditRow) auditRow.classList.remove('pdf-open');
       if (resizer) resizer.classList.add('hidden');
-      if (sidepanel) sidepanel.classList.add('hidden');
+      if (sidepanel) {
+        sidepanel.classList.add('hidden');
+        sidepanel.style.width = '';
+      }
 
       renderAuditTable();
     }
@@ -4097,19 +4114,21 @@
       openQuestionInResultsPdf(list[nextIdx]);
     }
 
-    // Initialize Draggable Resizer for Scorecard PDF Side Panel (Mouse + Touch)
+    // Initialize Draggable Resizer for Audit Table + Question PDF Viewer (Mouse + Touch)
     (function initResultsSplitResizer() {
       const resizer = document.getElementById('results-split-resizer');
-      const workspace = document.getElementById('results-workspace');
+      const auditRow = document.getElementById('results-audit-row');
       const sidepanel = document.getElementById('results-pdf-sidepanel');
       let isDragging = false;
+      let lastDesktopWidth = '46%';
 
       const onMove = (clientX) => {
         if (!isDragging) return;
-        const rect = workspace.getBoundingClientRect();
+        const rect = auditRow.getBoundingClientRect();
         const rightWidthPx = rect.right - clientX;
         const pct = Math.min(72, Math.max(25, (rightWidthPx / rect.width) * 100));
-        sidepanel.style.width = `${pct.toFixed(2)}%`;
+        lastDesktopWidth = `${pct.toFixed(2)}%`;
+        sidepanel.style.width = lastDesktopWidth;
       };
 
       const stopDrag = () => {
@@ -4137,6 +4156,19 @@
         if (e.touches && e.touches[0]) onMove(e.touches[0].clientX);
       }, { passive: true });
       window.addEventListener('touchend', stopDrag);
+
+      // Keep the PDF viewer docked beside the audit table across breakpoint changes
+      window.addEventListener('resize', () => {
+        if (!appState.resultsPdf.isOpen) return;
+        if (window.innerWidth >= 1024) {
+          auditRow.classList.add('pdf-open');
+          resizer.classList.remove('hidden');
+          if (!sidepanel.style.width) sidepanel.style.width = lastDesktopWidth;
+        } else {
+          resizer.classList.add('hidden');
+          sidepanel.style.width = '';
+        }
+      });
     })();
 
     function exportScorecardCsv() {
